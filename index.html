@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PLO 3-bet pot flop trainer</title>
+<meta name="description" content="A poker study tool for Pot-Limit Omaha 3-bet pots on ace-high, king-high and queen-high-and-lower flops, with a tab for each. A quiz deals a random flop on a drawn table with chips in front of each player, asks one question at a time about c-bet, raise, stab and check-raise strategy, and overlays each result on the table. Below it, a board map grid (first two cards by last card) shows solver sizes and frequencies as a heatmap, with a tab per action. Black and white design with a four-color deck.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#000,#f2f2f2);--mut:light-dark(#666,#9a9a9a);--line:light-dark(#000,#e8e8e8);--soft:light-dark(#f1f1f1,#1c1c1c);--felt:light-dark(#f4f4f4,#161616);--ok:light-dark(#138a36,#3fcf6b);--bad:light-dark(#d4141c,#ff5a5f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.05;margin:0}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:24px 16px 64px}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;border-bottom:3px solid var(--line);padding-bottom:14px;margin-bottom:22px}
+h1{font-size:clamp(28px,4.5vw,44px);font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mut);font-size:14px}
+.dsn{display:flex;gap:0;border:3px solid var(--line);border-radius:12px;overflow:hidden;width:max-content;max-width:100%;margin-bottom:18px}
+.dsn button{border:0;background:var(--bg);padding:10px 22px;min-height:48px;font-size:18px;font-weight:800;cursor:pointer;border-right:3px solid var(--line)}
+.dsn button:last-child{border-right:0}.dsn button small{font-weight:400;font-size:13px;opacity:.7}
+.dsn button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+#app:empty::before{content:"Loading trainer…";color:var(--mut)}
+</style>
+<div class="wrap">
+<header><h1>3-bet pot flop trainer</h1><div class="sub">PLO · OOP 3-bettor vs IP caller · Suits: ♠ black ♥ red ♦ blue ♣ green</div></header>
+<div id="app"></div>
+</div>
+
+<style>
+.quiz{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:880px){.quiz{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.bar select,.btn{border:2px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 14px;min-height:44px;cursor:pointer;font-size:16px}
+.btn.pri{background:var(--ink);color:var(--bg);font-weight:600}
+.score{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}
+.table{position:relative;aspect-ratio:16/11;width:100%}
+.felt{position:absolute;inset:15% 3%;border:3px solid var(--line);border-radius:999px;background:var(--felt);box-shadow:inset 0 0 0 10px var(--bg),inset 0 0 0 12px var(--line)}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.tag{font-size:12px;font-weight:800;letter-spacing:.08em;border:2px solid var(--line);padding:2px 10px;border-radius:99px;background:var(--bg)}
+.pot{font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.board{display:flex;gap:6px}
+.card{width:clamp(40px,8vw,62px);aspect-ratio:5/7;background:#fff;border:2px solid #000;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;line-height:1;box-shadow:2px 2px 0 #000}
+.card b{font-size:clamp(20px,4vw,30px)}.card i{font-style:normal;font-size:clamp(14px,2.8vw,20px)}
+.s{color:#000}.h{color:#d4141c}.d{color:#1559d6}.c{color:#138a36}
+.seat{position:absolute;left:50%;transform:translateX(-50%);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:6px 14px;text-align:center;min-width:150px;z-index:2}
+.seat.top{top:0}.seat.bot{bottom:0}
+.seat.act{border-width:4px;padding:4px 12px}
+.seat strong{display:block;font-size:15px}.seat span{font-size:13px;color:var(--mut)}
+.dealer{position:absolute;right:-14px;top:-10px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;font-weight:800;display:grid;place-items:center}
+.toact{position:absolute;left:50%;transform:translateX(-50%);font-size:12px;font-weight:800;white-space:nowrap}
+.seat.top .toact{bottom:-20px}.seat.bot .toact{top:-20px}
+.bet{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;white-space:nowrap;z-index:1}
+.bet.top{top:21%}.bet.bot{bottom:21%}
+.chips{position:relative;width:24px;height:30px}
+.chips u{position:absolute;left:0;width:24px;height:10px;border-radius:50%;border:2px solid var(--line);background:var(--bg)}
+.chips u:nth-child(2n){background:var(--ink)}
+.say{border:2px solid var(--line);border-radius:6px;padding:1px 8px;background:var(--bg);font-size:13px}
+.line{margin:10px 0 0;font-size:14px;color:var(--mut);text-align:center}
+.qs{display:flex;flex-direction:column;gap:14px}
+.q{border-top:2px solid var(--line);padding-top:12px}
+.q h3{margin:0 0 8px;font-size:16px;display:flex;justify-content:space-between;gap:8px}
+.q h3 small{color:var(--mut);font-weight:400;font-size:13px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:2px solid var(--line);background:var(--bg);border-radius:8px;min-height:44px;min-width:72px;padding:8px 14px;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums}
+.opt:hover:not(:disabled){background:var(--soft)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--ink);color:var(--bg)}
+.opt.wrong{text-decoration:line-through;border-style:dashed;color:var(--mut)}
+.fb{margin-top:6px;font-size:14px}
+.fb.ok{font-weight:600}
+.done{border:3px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px}
+.done b{font-size:16px}
+.hint{font-size:13px;color:var(--mut)}
+.step{font-size:13px;color:var(--mut);margin-bottom:4px}
+.q h3,.done h3{font-size:20px;margin:0 0 12px}
+.q .opts{margin-bottom:10px}.opt{min-width:84px;min-height:52px;font-size:17px}
+.res{position:absolute;left:2%;top:50%;transform:translateY(-50%);width:min(24%,170px);background:var(--bg);border:3px solid var(--line);border-radius:10px;padding:7px 9px;font-size:12px;line-height:1.35;z-index:3;display:flex;flex-direction:column;gap:1px;animation:pop .18s ease-out}
+.res{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.res.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--bg))}
+.res b{font-size:15px;color:var(--ok)}.res.bad b{color:var(--bad)}.res .rq{color:var(--mut)}
+@keyframes pop{from{opacity:0;transform:translate(-6px,-50%)}}
+.sum{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+.sum td{border-top:1px solid var(--line);padding:5px 6px 5px 0;vertical-align:top}
+.sum td:first-child{width:18px;font-weight:800;color:var(--ok)}
+.sum tr td{background:color-mix(in srgb,var(--ok) 10%,var(--bg))}
+.sum tr.miss td{background:color-mix(in srgb,var(--bad) 12%,var(--bg))}.sum tr.miss td:first-child{color:var(--bad)}
+@media(max-width:600px){.table{aspect-ratio:4/5}.felt{inset:17% 1%;border-radius:48%/32%}.seat{min-width:0;padding:4px 10px}.seat.act{padding:2px 8px}.bet.top{top:24%}.bet.bot{bottom:24%}}
+</style>
+
+<style>
+.map{margin-top:48px;border-top:3px solid var(--line);padding-top:20px}
+.map h2{font-size:clamp(26px,3.6vw,36px);font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+.tabs{display:flex;overflow-x:auto;border:2px solid var(--line);border-radius:10px;margin:14px 0 0;width:max-content;max-width:100%}
+.tabs.sm{margin-top:8px}.tabs.sm button{min-height:40px;font-size:14px}
+.tabs button{border:0;background:var(--bg);padding:10px 16px;min-height:44px;font-weight:600;cursor:pointer;white-space:nowrap;border-right:2px solid var(--line)}
+.tabs button:last-child{border-right:0}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.scroll{overflow-x:auto;margin-top:16px}
+.grid{border-collapse:separate;border-spacing:4px;min-width:640px;width:100%;table-layout:fixed}
+.grid th{font-weight:800;font-size:16px;padding:4px}
+.grid thead th{text-align:center}.grid tbody th{text-align:right;width:46px}
+.grid td{padding:0;height:62px}
+.grid tr.sp td{height:14px;background:none;border:0}
+.grid td.x{background:repeating-linear-gradient(45deg,transparent 0 6px,var(--soft) 6px 8px);border-radius:6px}
+.grid td.e{border:1.5px dotted var(--mut);border-radius:6px}
+.cell{width:100%;height:100%;border:2px solid var(--line);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:2px;font-variant-numeric:tabular-nums}
+.cell:hover{outline:3px solid var(--line);outline-offset:1px}
+.cell.na{border-style:dashed;background:var(--bg);color:var(--mut)}
+.cz{font-size:11px;font-weight:600}.cf{font-size:16px;font-weight:800}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:13px}
+.legend i{width:140px;height:12px;border:1.5px solid var(--line);border-radius:3px;background:linear-gradient(90deg,var(--bg),var(--ink))}
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js"></script>
+<script>
+fetch('data.json').then(r => r.json()).then(RAW => {
+const {useState, useEffect, useCallback} = React;
+const html = htm.bind(React.createElement);
+
+const POT = 22.5;
+const pct = s => s === 'POT' ? 100 : parseFloat(s);
+const fx = v => String(+(+v).toFixed(1));
+const near = (v, o) => o.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a);
+const bucket = (v, o) => v >= 90 ? '95%+' : near(v, o) + '%';
+const RK = 'AKQJT98765432';
+
+const DS = {
+  A: {
+    id: 'A', label: 'A-high', cats: RAW.A,
+    csO: ['30%','45%','67%'], cfN: [50,75,85], rsO: ['30%','POT'], rfN: [5,10,15],
+    ssO: ['30%','45%','67%'], sfN: [25,35,45], xsO: ['45%','64%','POT'], xfN: [5,10,15],
+    rows: ['AK','AQ','AJ','AT','A9','A8','A7','A6'], cols: ['9','8','7','6','5','4','3','2'],
+    tex: [
+      {label:'Rainbow', m: n => /r$/.test(n)},
+      {label:'Two-tone · high suit', m: n => n.includes('high suit')},
+      {label:'Two-tone · low suit', m: n => n.includes('low suit')}
+    ],
+    cbMin: 50, xfMax: 15,
+    suits: n => n.includes('high suit') ? [0,0,1] : n.includes('low suit') ? [0,1,1] : [0,1,2]
+  },
+  K: {
+    id: 'K', label: 'K-high', cats: RAW.K,
+    csO: ['45%','67%','16% + POT'], cfN: [40,55,70,85], rsO: ['30%','45%','POT','42% / POT'], rfN: [5,10,15],
+    ssO: ['30%','45%','67%'], sfN: [25,35,45], xsO: ['45%','64%','POT'], xfN: [5,10,15,20],
+    rows: ['KQ','KJ','KT','K9','K8','K7','K6','K5','K4'], cols: ['8','7','6','5','4','3','2'],
+    tex: [
+      {label:'Rainbow', m: n => /r$/.test(n)},
+      {label:'Two-tone', m: n => /s$/.test(n)}
+    ],
+    cbMin: 30, xfMax: 20, small: 16,
+    suits: n => /s$/.test(n) ? [[0,0,1],[0,1,1],[0,1,0]][Math.floor(Math.random() * 3)] : [0,1,2]
+  },
+  Q: {
+    id: 'Q', label: 'Q-high & lower', cats: RAW.Q,
+    csO: ['45%','67%','POT','42% + POT'], cfN: [40,55,70,85], rsO: ['30%','45%','POT'], rfN: [10,15,20,25],
+    ssO: ['30%','45%','67%'], sfN: [30,40,50], xsO: ['45%','64%','POT'], xfN: [5,10,15,20],
+    tex: [
+      {label:'Rainbow', m: n => /r$/.test(n)},
+      {label:'Two-tone', m: n => /s$/.test(n)}
+    ],
+    cbMin: 30, xfMax: 20, rfMax: 30, sfMin: 25, sfMax: 55, small: 42,
+    suits: n => /s$/.test(n) ? [[0,0,1],[0,1,1],[0,1,0]][Math.floor(Math.random() * 3)] : [0,1,2]
+  }
+};
+const byRank = (a, b) => { for (let i = 0; i < a.length; i++) { const d = RK.indexOf(a[i]) - RK.indexOf(b[i]); if (d) return d; } return 0; };
+Object.values(DS).forEach(d => {
+  d.flops = d.cats.flatMap((c, ci) => c.flops.map((f, fi) => ({...f, cat: c.name, catNote: c.note, ci, id: d.id + ci + '-' + fi})));
+  if (!d.rows) d.rows = [...new Set(d.flops.map(f => f.n.slice(0, 2)))].sort(byRank);
+  if (!d.cols) d.cols = [...new Set(d.flops.map(f => f.n[2]))].sort(byRank);
+});
+
+const two = f => typeof f.cs !== 'number';
+const SM = {A: 16, K: 16, Q: 42};
+const twoLbl = f => SM[f.id[0]] + '% + POT';
+const mostly = f => /\(42%\)/.test(f.cs) ? ' · mostly 42%' : /\(POT\)/.test(f.cs) ? ' · mostly POT' : '';
+const csTxt = f => two(f) ? twoLbl(f) : f.cs === 100 ? 'POT' : fx(f.cs) + '%';
+const csFull = f => two(f) ? twoLbl(f) + mostly(f) : f.cs === 100 ? 'POT' : fx(f.cs) + '% pot';
+const ov = o => o === 'POT' ? 100 : parseFloat(o);
+const rsAns = f => /^42%/.test(f.rs) ? '42% / POT' : /^POT/.test(f.rs) ? 'POT' : f.rs;
+const rsFrac = f => /^42%/.test(f.rs) ? .42 : /^POT/.test(f.rs) ? 1 : pct(f.rs) / 100;
+
+function steps(f, d) {
+  const s = [
+    {k:'cs', q:'OOP c-bet size', o: d.csO, a: two(f) ? twoLbl(f) : d.csO.filter(o => !o.includes('+')).reduce((a, b) => Math.abs(ov(b) - f.cs) < Math.abs(ov(a) - f.cs) ? b : a), x: csFull(f)},
+    {k:'cf', q:'C-bet frequency', o: [...d.cfN.map(n => n + '%'), '95%+'], a: bucket(f.cf, d.cfN), x: fx(f.cf) + '%', h:'nearest bucket'},
+    {k:'rs', q:'IP raise size vs c-bet', o: d.rsO, a: rsAns(f), x: f.rs}
+  ];
+  if (f.rf != null) s.push({k:'rf', q:'IP raise frequency', o: d.rfN.map(n => n + '%'), a: near(f.rf, d.rfN) + '%', x: fx(f.rf) + '%', h:'nearest bucket'});
+  if (f.ss) s.push(
+    {k:'ss', q:'IP stab size (OOP checks)', o: d.ssO, a: near(pct(f.ss), [30,45,67]) + '%', x: f.ss},
+    {k:'sf', q:'IP stab frequency', o: d.sfN.map(n => n + '%'), a: near(f.sf, d.sfN) + '%', x: fx(f.sf) + '%', h:'nearest bucket'},
+    {k:'xs', q:'OOP check-raise size', o: d.xsO, a: f.xs, x: f.xs},
+    {k:'xf', q:'OOP check-raise frequency', o: d.xfN.map(n => n + '%'), a: near(f.xf, d.xfN) + '%', x: fx(f.xf) + '%', h:'nearest bucket'}
+  );
+  return s;
+}
+
+function scene(f, key, d) {
+  const B = POT * (two(f) ? d.small : f.cs) / 100;
+  const bw = two(f) ? 'Bet ' + d.small + '%' : 'Bet';
+  const R = B + rsFrac(f) * (POT + 2 * B);
+  const S = f.ss ? POT * pct(f.ss) / 100 : 0;
+  const X = f.ss ? S + pct(f.xs) / 100 * (POT + 2 * S) : 0;
+  const bet = (amt, word) => ({amt, word});
+  const cl = two(f) ? 'OOP c-bets ' + csFull(f) + ' (' + d.small + '% shown)' : 'OOP c-bets ' + csFull(f);
+  switch (key) {
+    case 'cs': return {oopAct: true, line: 'OOP is first to act on the flop'};
+    case 'cf': return {oop: bet(B, bw), line: cl};
+    case 'rs': return {oop: bet(B, bw), ipAct: true, line: 'IP faces the c-bet'};
+    case 'rf': return {oop: bet(B, bw), ip: bet(R, 'Raise to'), line: 'IP raises ' + f.rs + ' vs the c-bet'};
+    case 'ss': return {oop: {word: 'Check'}, ipAct: true, line: 'OOP checks'};
+    case 'sf': return {oop: {word: 'Check'}, ip: bet(S, 'Bet'), line: 'IP stabs ' + f.ss + ' pot'};
+    case 'xs': return {oop: {word: 'Check'}, ip: bet(S, 'Bet'), oopAct: true, line: 'OOP faces the stab'};
+    case 'xf': return {oop: bet(X, 'Raise to'), ip: bet(S, 'Bet'), line: 'OOP check-raises ' + f.xs};
+  }
+}
+// when the last step of a flop is the raise size (no raise frequency, no stab), show the raise
+function doneScene(f, st) { const k = st[st.length - 1].k; return k === 'rs' ? 'rf' : k; }
+
+function deal(f, d) {
+  const ranks = f.n.slice(0, 3).split('');
+  const su = ['s','h','d','c'].sort(() => Math.random() - .5);
+  const pat = d.suits(f.n);
+  return ranks.map((r, i) => ({r, s: su[pat[i]]}));
+}
+const SYM = {s:'♠', h:'♥', d:'♦', c:'♣'};
+
+function Card({c}) {
+  return html`<div className=${'card ' + c.s} aria-label=${c.r + c.s}><b>${c.r}</b><i>${SYM[c.s]}</i></div>`;
+}
+function Bet({b, pos}) {
+  if (!b) return null;
+  return html`<div className=${'bet ' + pos}>
+    ${b.amt != null && html`<div className="chips"><u style=${{top:'0px'}}></u><u style=${{top:'6px'}}></u><u style=${{top:'12px'}}></u><u style=${{top:'18px'}}></u></div>`}
+    <span className="say">${b.word}${b.amt != null ? ' ' + fx(b.amt) + ' bb' : ''}</span></div>`;
+}
+
+function Table({f, d, board, key_, res}) {
+  const sc = scene(f, key_, d);
+  return html`<div>
+    <div className="table">
+      <div className="felt"></div>
+      <div className=${'seat top' + (sc.ipAct ? ' act' : '')}><div className="dealer">D</div><strong>BTN · IP</strong><span>Caller · 89 bb</span>${sc.ipAct && html`<div className="toact">▼ to act</div>`}</div>
+      <${Bet} b=${sc.ip} pos="top" />
+      <div className="center">
+        <span className="tag">3-BET POT</span>
+        <div className="board">${board.map((c, i) => html`<${Card} key=${i} c=${c} />`)}</div>
+        <div className="pot">Pot ${POT} bb</div>
+      </div>
+      <${Bet} b=${sc.oop} pos="bot" />
+      <div className=${'seat bot' + (sc.oopAct ? ' act' : '')}><strong>BB · OOP (you)</strong><span>3-bettor · 89 bb</span>${sc.oopAct && html`<div className="toact">▲ to act</div>`}</div>
+      ${res && html`<div className=${'res' + (res.ok ? '' : ' bad')} key=${res.k} aria-live="polite">
+        <b>${res.ok ? '✓ Right' : '✗ Wrong'}</b>
+        <span className="rq">${res.q}</span>
+        ${!res.ok && html`<span>You: ${res.pick}</span>`}
+        <span>Answer: <strong>${res.a}</strong></span>
+        <span>Solver: ${res.x}</span>
+      </div>`}
+    </div>
+    <p className="line">${sc.line}</p>
+  </div>`;
+}
+
+function Quiz({d, forced, clearForced}) {
+  const CATS = ['All textures', ...d.cats.map(c => c.name)];
+  const [cat, setCat] = useState(0);
+  const pick = c => { const pool = c ? d.flops.filter(f => f.ci === c - 1) : d.flops; return pool[Math.floor(Math.random() * pool.length)]; };
+  const [f, setF] = useState(() => pick(0));
+  const [board, setBoard] = useState(() => deal(f, d));
+  const [ans, setAns] = useState({});
+  const [last, setLast] = useState(null);
+  const [score, setScore] = useState({r: 0, t: 0});
+
+  const load = nf => { setF(nf); setBoard(deal(nf, d)); setAns({}); setLast(null); };
+  const next = useCallback(() => load(pick(cat)), [cat]);
+  useEffect(() => { if (forced) { load(forced); clearForced(); } }, [forced]);
+
+  const st = steps(f, d);
+  const cur = st.findIndex(s => !(s.k in ans));
+  const done = cur === -1;
+  const sceneKey = done ? doneScene(f, st) : st[cur].k;
+  const s = done ? null : st[cur];
+  const res = last && (() => { const q = st.find(x => x.k === last); return q && {k: q.k, q: q.q, a: q.a, x: q.x, pick: ans[q.k], ok: ans[q.k] === q.a}; })();
+
+  const choose = (s, o) => {
+    if (s.k in ans) return;
+    setAns(a => ({...a, [s.k]: o}));
+    setLast(s.k);
+    setScore(sc => ({r: sc.r + (o === s.a ? 1 : 0), t: sc.t + 1}));
+  };
+
+  useEffect(() => {
+    const h = e => {
+      if (e.target.tagName === 'SELECT') return;
+      if (!done && /^[1-5]$/.test(e.key)) { const o = s.o[+e.key - 1]; if (o) choose(s, o); }
+      else if (done && (e.key === 'Enter' || e.key === 'n')) next();
+    };
+    addEventListener('keydown', h); return () => removeEventListener('keydown', h);
+  });
+
+  const right = st.filter(x => ans[x.k] === x.a).length;
+
+  return html`<section>
+    <div className="bar">
+      <select aria-label="Texture filter" value=${cat} onChange=${e => { const c = +e.target.value; setCat(c); load(pick(c)); }}>
+        ${CATS.map((c, i) => html`<option key=${i} value=${i}>${c}</option>`)}
+      </select>
+      <button className="btn" onClick=${next}>${done ? 'Next flop' : 'Skip'}</button>
+      <span className="score">${score.r} / ${score.t}${score.t ? ' · ' + Math.round(score.r / score.t * 100) + '%' : ''}</span>
+    </div>
+    <div className="quiz">
+      <${Table} f=${f} d=${d} board=${board} key_=${sceneKey} res=${res} />
+      <div className="qs">
+        ${!done && html`<div className="q" key=${s.k}>
+          <div className="step">Question ${cur + 1} of ${st.length}${s.h ? ' · ' + s.h : ''}</div>
+          <h3>${s.q}</h3>
+          <div className="opts">${s.o.map((o, i) => html`<button key=${o} className="opt" onClick=${() => choose(s, o)} title=${'Key ' + (i + 1)}>${o}</button>`)}</div>
+          <div className="hint">Keys 1–${s.o.length} answer</div>
+        </div>`}
+        ${done && html`<div className="done">
+          <div className="step">Flop done · ${right} / ${st.length} right</div>
+          <h3>${f.n}</h3>
+          <div className="hint">${f.cat}${f.catNote ? ' · ' + f.catNote : ''}${f.note ? ' · ' + f.note : ''}</div>
+          <table className="sum"><tbody>${st.map(x => html`<tr key=${x.k} className=${ans[x.k] === x.a ? '' : 'miss'}>
+            <td>${ans[x.k] === x.a ? '✓' : '✗'}</td><td>${x.q}</td><td>${ans[x.k] === x.a ? '' : ans[x.k] + ' → '}<b>${x.a}</b></td><td>${x.x}</td></tr>`)}</tbody></table>
+          <div className="hint">OOP re-raise vs IP raise: ${f.rr}${f.rf == null ? ' · no raise frequency in data' : ''}${!f.ss ? ' · no stab / check-raise node (range c-bet)' : ''}</div>
+          <div style=${{marginTop:'12px'}}><button className="btn pri" onClick=${next}>Next flop ⏎</button></div>
+        </div>`}
+      </div>
+    </div>
+  </section>`;
+}
+
+const TABS = [
+  {label:'C-bet', nl:'c-bet', sz: f => csTxt(f), fq: f => f.cf, min: d => d.cbMin, max: () => 100},
+  {label:'IP raise', nl:'raise', sz: f => rsAns(f), fq: f => f.rf, min: () => 0, max: d => d.rfMax || 20},
+  {label:'IP stab', nl:'stab', sz: f => f.ss, fq: f => f.sf, min: d => d.sfMin || 20, max: d => d.sfMax || 50, opt: true},
+  {label:'OOP check-raise', nl:'check-raise', sz: f => f.xs, fq: f => f.xf, min: () => 0, max: d => d.xfMax, opt: true}
+];
+
+function BoardMap({d, onPick}) {
+  const [t, setT] = useState(0);
+  const [x, setX] = useState(0);
+  const tab = TABS[t], tex = d.tex[x] || d.tex[0];
+  const mn = tab.min(d), mx = tab.max(d);
+  const look = {};
+  d.flops.forEach(f => { if (tex.m(f.n)) look[f.n.slice(0, 3)] = f; });
+  const shade = v => Math.max(0, Math.min(1, (v - mn) / (mx - mn)));
+  return html`<section className="map">
+    <h2>${d.label} board map</h2>
+    <div className="sub">Rows: first two cards · columns: last card. Cell shade = frequency (${mn}% white → ${mx}%+ black), top line = size. Click a cell to quiz it.</div>
+    <div className="tabs" role="tablist">${TABS.map((y, i) => html`<button key=${y.label} role="tab" aria-selected=${i === t} onClick=${() => setT(i)}>${y.label}</button>`)}</div>
+    <div className="tabs sm">${d.tex.map((y, i) => html`<button key=${y.label} aria-selected=${i === x} onClick=${() => setX(i)}>${y.label}</button>`)}</div>
+    <div className="scroll"><table className="grid">
+      <thead><tr><th></th>${d.cols.map(c => html`<th key=${c}>${c}</th>`)}</tr></thead>
+      <tbody>${d.rows.map((r, ri) => html`<${React.Fragment} key=${r}>${ri && r[0] !== d.rows[ri - 1][0] ? html`<tr className="sp"><td colSpan=${d.cols.length + 1}></td></tr>` : null}<tr><th>${r}</th>${d.cols.map(c => {
+        if (RK.indexOf(c) <= RK.indexOf(r[1])) return html`<td key=${c} className="x"></td>`;
+        const f = look[r + c];
+        if (!f) return html`<td key=${c} className="e"></td>`;
+        const tip = f.n + ' · ' + f.cat + (f.catNote ? ' (' + f.catNote + ')' : '') + (f.note ? ' · ' + f.note : '') + ' · c-bet ' + csFull(f) + ' · IP raise ' + f.rs + ' · OOP re-raise: ' + f.rr;
+        if (tab.opt && !f.ss) return html`<td key=${c}><button className="cell na" title=${tip} onClick=${() => onPick(f)}><span className="cz">CB</span><span className="cf">—</span></button></td>`;
+        const v = tab.fq(f);
+        if (v == null) return html`<td key=${c}><button className="cell na" title=${tip} onClick=${() => onPick(f)}><span className="cz">${tab.sz(f)}</span><span className="cf">—</span></button></td>`;
+        const a = shade(v);
+        return html`<td key=${c}><button className="cell" title=${tip} onClick=${() => onPick(f)}
+          style=${{background: 'color-mix(in srgb, var(--ink) ' + Math.round(a * 90) + '%, var(--bg))', color: a > .5 ? 'var(--bg)' : 'var(--ink)'}}>
+          <span className="cz">${tab.sz(f)}${f.note ? ' *' : ''}</span><span className="cf">${fx(v)}%</span></button></td>`;
+      })}</tr></${React.Fragment}>`)}</tbody>
+    </table></div>
+    <div className="legend"><span>${mn}%</span><i></i><span>${mx}%+</span><span className="hint">CB = no ${tab.opt ? tab.nl + ' node (range c-bet)' : 'data'} · — = no frequency in data · * = flop note (hover) · blank = not in data</span></div>
+  </section>`;
+}
+
+function App() {
+  const fromHash = () => ({'#k-high':'K', '#q-high':'Q'})[location.hash] || 'A';
+  const [ds, setDs] = useState(fromHash);
+  const [forced, setForced] = useState(null);
+  useEffect(() => { const h = () => setDs(fromHash()); addEventListener('hashchange', h); return () => removeEventListener('hashchange', h); }, []);
+  const go = id => { setDs(id); setForced(null); try { history.replaceState(null, '', '#' + id.toLowerCase() + '-high'); } catch (e) {} };
+  const d = DS[ds];
+  const pickFromMap = f => { setForced(f); scrollTo({top: 0, behavior: 'smooth'}); };
+  return html`<${React.Fragment}>
+    <nav className="dsn" role="tablist">${Object.values(DS).map(x => html`<button key=${x.id} role="tab" aria-selected=${x.id === ds} onClick=${() => go(x.id)}>${x.label} flops <small>${x.flops.length}</small></button>`)}</nav>
+    <${Quiz} key=${ds} d=${d} forced=${forced} clearForced=${() => setForced(null)} />
+    <${BoardMap} key=${'m' + ds} d=${d} onPick=${pickFromMap} />
+  </${React.Fragment}>`;
+}
+
+ReactDOM.createRoot(document.getElementById('app')).render(html`<${App} />`);
+}).catch(e => { document.getElementById('app').textContent = 'Could not load data.json: ' + e.message; });
+</script>
+
+</body>
+</html>

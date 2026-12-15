@@ -1,0 +1,159 @@
+A high BW disconnected rainbow	range CB	Cbet size	CB Frequency	IP Raise size	IP Raise frequency	OOP reraise size	IP Stab size	IP stab frequency	OOP XR size	OOP XR frequency
+AK9r		67%	100%	30%	6%	2 sizings	-	-	-	-
+AK8r		67%	100%	30%	7%	2 sizings (AI)	-	-	-	-
+AK7r		67%	100%	30%	6.70%	2 sizings (AI)	-	-	-	-
+AK6r		67%	100%	30%	8.40%	2 sizings	-	-	-	-
+AK5r		67%	100%	30%	4.50%	2 sizings	-	-	-	-
+AK4r		67%	100%	30%	3.50%	2 sizings 	-	-	-	-
+AK3r		67%	100%	30%	3.00%	2 sizings 	-	-	-	-
+AK2r		67%	100%	30%	2.00%	2 sizings	-	-	-	-
+AQ7r		67%	100%	30%	8.90%	2 sizings (POT)	-	-	-	-
+AQ6r		67%	100%	30%	10%	2 sizings	-	-	-	-
+AQ5r		67%	99%	30%	9.50%	2 sizings	-	-	-	-
+AQ4r		67%	99%	30%	7.20%	2 sizings (POT)	-	-	-	-
+AQ3r		67%	98%	30%	5.60%	2 sizings	-	-	-	-
+AQ2r		67%	99%	30%	4.10%	2 sizings	-	-	-	-
+AJ6r		67%	99%	30%	9%	2 sizings (POT)	-	-	-	-
+AJ5r		67%	97%	30%	8%	2 sizings	-	-	-	-
+AJ4r		67%	94%	30%	8.50%	2 sizings	-	-	-	-
+AJ3r		67%	93%	30%	6%	2 sizings (POT)	-	-	-	-
+AJ2r		67%	93%	30%	5.20%	2 sizings	-	-	-	-
+AT5r		67%	96%	30%	9%	2 sizings	-	-	-	-
+AT4r		67%	93%	30%	9.50%	2 sizings (POT)	-	-	-	-
+AT3r		67%	91%	30%	7.50%	2 sizings	-	-	-	-
+AT2r		67%	91%	30%	7.50%	2 sizings (POT)	-	-	-	-
+A high BW connected rainbow	range CB	Cbet size	CB Frequency	IP Raise size	IP Raise frequency	OOP reraise size	IP Stab size	IP stab frequency	OOP XR size	OOP XR frequency
+AQ9r		67%	100%	POT	6%	POT	-	-	-	-
+AQ8r		67%	100%	POT	7%	POT	-	-	-	-
+AJ9r		67%	100%	POT	9.50%	POT	-	-	-	-
+AJ8r		67%	100%	POT	10.20%	POT	-	-	-	-
+AJ7r		67%	100%	POT	16%	POT	-	-	-	-
+AT9r		67%	100%	POT	11.80%	POT	-	-	-	-
+AT8r		67%	100%	POT	12%	POT	-	-	-	-
+AT7r		67%	99%	POT	18%	POT	-	-	-	-
+AT6r		67%	99%	POT	20%	POT	-	-	-	-
+A high BW disconnected low suit	range CB	Cbet size	CB Frequency	IP Raise size	IP Raise frequency	OOP reraise size	IP Stab size	IP stab frequency	OOP XR size	OOP XR frequency
+AK8 low suit		67%	100%	POT	9%	POT	-	-	-	-
+AK6 low suit		67%	100%	POT	9.50%	POT	-	-	-	-
+AK4 low suit		67%	100%	POT	8%	POT	-	-	-	-
+AK2 low suit		67%	100%	POT	7%	POT	-	-	-	-
+AQ7 low suit		67%	100%	POT	6%	POT	-	-	-	-
+AQ6 low suit		67%	100%	POT	7%	POT	-	-	-	-
+AQ5 low suit		67%	100%	POT	5%	POT	-	-	-	-
+AQ4 low suit		67%	100%	POT	5%	POT	-	-	-	-
+AQ3 low suit		67%	100%	POT	5%	POT	-	-	-	-
+AQ2 low suit		67%	100%	POT	4%	POT	-	-	-	-
+AJ6 low suit		67%	100%	POT	7%	POT	-	-	-	-
+AJ5 low suit		67%	100%	POT	6.50%	POT	-	-	-	-
+AJ4 low suit		67%	98.70%	POT	5.70%	POT	-	-	-	-
+AJ3 low suit		67%	99%	POT	5.50%	POT	-	-	-	-
+AJ2 low suit		67%	99%	POT	5.50%	POT	-	-	-	-
+AT5 low suit		67%	98%	POT	7%	POT	-	-	-	-
+AT4 low suit		67%	98%	POT	7%	POT	-	-	-	-
+AT3 low suit		67%	98%	POT	6%	POT	-	-	-	-
+AT2 low suit		67%	99%	POT	6%	POT	-	-	-	-
+A high BW disconnected high suit	range CB	Cbet size	CB Frequency	IP Raise size	IP Raise frequency	OOP reraise size	IP Stab size	IP stab frequency	OOP XR size	OOP XR frequency
+AK9 high suit		67%	100%	POT	6%	POT	-	-	-	-
+AK7 high suit		67%	100%	POT	9%	POT	-	-	-	-
+AK5 high suit		64%	100%	POT	5.70%	POT	-	-	-	-
+AK3 high suit		67%	100%	POT	5.50%	POT	-	-	-	-
+AQ7 high suit		67%	100%	POT	9%	POT	-	-	-	-
+AQ6 high suit		67%	100%	POT	10%	POT	-	-	-	-
+AQ5 high suit		67%	99%	POT	9%	POT	-	-	-	-
+AQ4 high suit		67%	98%	POT	8%	POT	-	-	-	-
+AQ3 high suit		67%	98%	POT	7%	POT	-	-	-	-
+AQ2 high suit		67%	98%	POT	7%	POT	-	-	-	-
+AJ6 high suit		67%	99.50%	POT	10%	POT	-	-	-	-
+AJ5 high suit		67%	97%	POT	12%	POT	-	-	-	-
+AJ4 high suit		67%	95.40%	POT	9.50%	POT	-	-	-	-
+AJ3 high suit		67%	96%	POT	8%	POT	-	-	-	-
+AJ2 high suit		67%	96.30%	POT	8%	POT	-	-	-	-
+AT5 high suit		67%	97%	POT	11%	POT	-	-	-	-
+AT4 high suit		67%	95.00%	POT	9.50%	POT	-	-	-	-
+AT3 high suit		67%	94%	POT	9%	POT	-	-	-	-
+AT2 high suit		67%	94.40%	POT	9.50%	POT	-	-	-	-
+A high BW connected suited	range CB	Cbet size	CB Frequency	IP Raise size	IP Raise frequency	OOP reraise size	IP Stab size	IP stab frequency	OOP XR size	OOP XR frequency
+AQ9 high suit		67%	100%	POT	8.50%	POT	-	-	-	-
+AQ8 low suit		67%	100%	POT	12%	POT	-	-	-	-
+AJ9 high suit		67%	100%	POT	10%	POT	-	-	-	-
+AJ9 low suit		67%	100%	POT	13%	POT	-	-	-	-
+AJ8 high suit		67%	100%	POT	10.50%	POT	-	-	-	-
+AJ8 low suit		67%	99%	POT	13%	POT	-	-	-	-
+AJ7 high suit		67%	100%	POT	12%	POT	-	-	-	-
+AJ7 low suit		67%	99%	POT	14%	POT	-	-	-	-
+AT9 high suit		67%	99%	POT	11.50%	POT	-	-	-	-
+AT9 low suit		67%	98%	POT	15%	POT	-	-	-	-
+AT8 high suit		67%	100%	POT	12%	POT	-	-	-	-
+AT8 low suit		67%	97.80%	POT	15%	POT	-	-	-	-
+AT7 high suit		67%	100%	POT	13%	POT	-	-	-	-
+AT7 low suit		67%	97%	POT	15%	POT	-	-	-	-
+AT6 high suit		67%	100%	POT	13%	POT	-	-	-	-
+AT6 low suit		67%	99.90%	POT	16%	POT	-	-	-	-
+A low low rainbow highly connected	needs X range!	Cbet size	CB Frequency	IP Raise size	IP Raise frequency	OOP reraise size	IP Stab size	IP stab frequency	OOP XR size	OOP XR frequency
+A98r		67%	95.20%	POT	10.50%	POT	30%	43%	POT	8.50%
+A97r		67%	85.80%	POT	11%	POT	30%	42.10%	POT	8%
+A87r		67%	82.10%	POT	11%	POT	30%	42%	POT	14%
+A86r		67%	74.60%	POT	12%	POT	30%	41.00%	POT	14%
+A76r		67%	62.40%	POT	13%	POT	30%	39.00%	POT	12%
+A low low rainbow semi connected	range CB except A75r	Cbet size	CB Frequency	IP Raise size	IP Raise frequency	OOP reraise size	IP Stab size	IP stab frequency	OOP XR size	OOP XR frequency
+A96r		45%	99%	30%	13%	2 sizings	30%	35.90%	45%	8%
+A95r		45%	97.70%	30%	15%	2 sizings	30%	36.70%	45%	5%
+A85r		45%	92.70%	30%	12%	2 sizings	30%	42.50%	45%	9%
+A84r		45%	95.70%	30%	13%	2 sizings	30%	41.00%	45%	7%
+A75r		45%	75.80%	30%	12%	2 sizings	30%	43%	45%	10%
+A low low disconnected rainbow	range CB except A65 , A64	Cbet size	CB Frequency	IP Raise size	IP Raise frequency	OOP reraise size	IP Stab size	IP stab frequency	OOP XR size	OOP XR frequency
+A94r		30%	100%	30%	14.50%	POT	-	-	-	-
+A93r		30%	100%	30%	14%	POT	-	-	-	-
+A92r		30%	100%	30%	13%	POT	-	-	-	-
+A83r		30%	100%	30%	13%	POT	-	-	-	-
+A82r		30%	100%	30%	12%	POT	-	-	-	-
+A74r		30%	90%	30%	15%	POT	30%	40.00%	45%	8%
+A73r		30%	97%	30%	17%	POT	-	-	-	-
+A72r		30%	100%	30%	15%	POT	-	-	-	-
+A65r	if they only pot raise, we can range CB!!!	30%	86.60%	30%	13%	POT	30%	38.90%	45%	12%
+A64r	if they only pot raise, we can range CB!!!	30%	83%	30%	10%	POT	30%	37.20%	45%	11%
+A63r		30%	90%	30%	14%	POT	30%	38.90%	45%	5%
+A62r		30%	96.70%	30%	15%	POT	-	-	-	-
+A low low suited high suit	needs X range!	Cbet size	CB Frequency	IP Raise size	IP Raise frequency	OOP reraise size	IP Stab size	IP stab frequency	OOP XR size	OOP XR frequency
+A98 high suit		67%	94.40%	POT	9.10%	POT	30%	41.60%	POT	14%
+A97 high suit		67%	89.70%	POT	8%	POT	30%	41.10%	POT	14%
+A96 high suit		67%	84.60%	POT	7%	POT	30%	42.30%	POT	12%
+A95 high suit		67%	81.20%	POT	6.50%	POT	30%	44.20%	POT	11.80%
+A94 high suit		67%	79%	POT	5%	POT	30%	40%	POT	11%
+A93 high suit		67%	79.40%	POT	5.50%	POT	30%	40.70%	POT	11%
+A87 high suit		67%	84.90%	POT	9%	POT	30%	43.00%	POT	14.30%
+A86 high suit		67%	79.80%	POT	8%	POT	30%	44.00%	POT	13.50%
+A85 high suit		67%	75.20%	POT	8%	POT	30%	46.00%	POT	12.70%
+A84 high suit		67%	73.70%	POT	7%	POT	30%	43.00%	POT	12.00%
+A82 high suit		67%	78.70%	POT	6%	POT	30%	40.80%	POT	11%
+A76 high suit		67%	71.00%	POT	9%	POT	30%	45.10%	POT	12%
+A75 high suit		67%	62.50%	POT	8%	POT	30%	45.30%	POT	12%
+A74 high suit		67%	59.80%	POT	7.70%	POT	30%	43.90%	POT	11%
+A73 high suit		67%	61.90%	POT	7.10%	POT	30%	41%	POT	10.50%
+A72 high suit		67%	68.60%	POT	6.40%	POT	30%	39.00%	POT	10.20%
+A65 high suit		67%	59.20%	POT	8.10%	POT	30%	44.30%	POT	11.00%
+A64 high suit		67%	54.70%	POT	7.50%	POT	30%	42%	POT	10%
+A63 high suit		67%	55.80%	POT	7.30%	POT	30%	39.40%	POT	9.80%
+A62 high suit		67%	61.80%	POT	6.10%	POT	30%	37.80%	POT	10%
+A low low suited low suit connected	needs X range!	Cbet size	CB Frequency	IP Raise size	IP Raise frequency	OOP reraise size	IP Stab size	IP stab frequency	OOP XR size	OOP XR frequency
+A98 low suit		67%	93.10%	POT	7.50%	POT	-	-	-	-
+A97 low suit		67%	88.50%	POT	10.40%	POT	30%	34.70%	POT	7.90%
+A96 low suit		67%	84%	POT	9%	POT	30%	36.00%	POT	9%
+A95 low suit		67%	83.90%	POT	7.20%	POT	30%	39.80%	POT	8%
+A87 low suit		67%	85%	POT	11.20%	POT	30%	37.80%	POT	9.80%
+A86 low suit		67%	79%	POT	10%	POT	30%	38.50%	POT	9%
+A85 low suit		67%	78.40%	POT	8%	POT	30%	42.10%	POT	10%
+A84 low suit		67%	85.90%	POT	7%	POT	30%	25%	POT	15%
+A76 low suit		67%	79.50%	POT	11%	POT	30%	27.50%	POT	14.30%
+A75 low suit		67%	71.80%	POT	9.50%	POT	30%	25.90%	POT	11%
+A74 low suit		67%	65.30%	POT	8.50%	POT	30%	39.60%	POT	9%
+A65 low suit		67%	63%	POT	7%	POT	30%	40.50%	POT	9%
+A low low suited low suit disconnected	mostly range CB	Cbet size	CB Frequency	IP Raise size	IP Raise frequency	OOP reraise size	IP Stab size	IP stab frequency	OOP XR size	OOP XR frequency
+A94 low suit		45%	97.10%	30%	11%	POT	-	-	-	-
+A92 low suit		45%	97.30%	30%	10%	POT	-	-	-	-
+A83 low suit		45%	95.90%	30%	11%	POT	-	-	-	-
+A73 low suit	if they only pot raise, we can range CB!!!	45%	82.50%	30%	10%	POT	30%	34.90%	64%	14%
+A72 low suit		45%	91.00%	30%	11%	POT	-	-	-	-
+A64 low suit		45%	76.50%	30%	9%	POT	30%	37%	64%	14%
+A63 low suit		45%	78%	30%	10%	POT	30%	34.70%	64%	13%
+A62 low suit	if they only pot raise, we can range CB!!!	45%	85.40%	30%	10.00%	POT	30%	34.00%	64%	12%

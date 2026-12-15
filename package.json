@@ -1,0 +1,8 @@
+{
+  "name": "plo-3bp-trainer",
+  "private": true,
+  "scripts": {
+    "data": "python3 scripts/build-data.py data/a-high.tsv data/k-high.tsv data/q-high-and-lower.tsv > data.json",
+    "dev": "npx --yes serve ."
+  }
+}
