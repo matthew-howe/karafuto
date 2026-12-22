@@ -4,44 +4,89 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PLO 3-bet pot flop trainer</title>
-<meta name="description" content="A poker study tool for Pot-Limit Omaha 3-bet pots on ace-high, king-high and queen-high-and-lower flops, with a tab for each. A quiz deals a random flop on a drawn table with chips in front of each player, asks one question at a time about c-bet, raise, stab and check-raise strategy, and overlays each result on the table. Below it, a board map grid (first two cards by last card) shows solver sizes and frequencies as a heatmap, with a tab per action. Black and white design with a four-color deck.">
+<meta name="description" content="A poker training game for Pot-Limit Omaha 3-bet pots on ace-high, king-high and queen-high-and-lower flops. Flops are dealt on an animated 3D table with chips, sound and confetti, and the player answers one question at a time on c-bet, raise, stab and check-raise sizes and frequencies. Right answers build streaks and XP, levels climb a ladder of PLO stakes and unlock new tables, and a progress panel shows accuracy and stars. Below is a board map heatmap of solver sizes and frequencies. Black and white with a four-color deck.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#000,#f2f2f2);--mut:light-dark(#666,#9a9a9a);--line:light-dark(#000,#e8e8e8);--soft:light-dark(#f1f1f1,#1c1c1c);--felt:light-dark(#f4f4f4,#161616);--ok:light-dark(#138a36,#3fcf6b);--bad:light-dark(#d4141c,#ff5a5f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* a dark card room in both themes: black, white, and the four deck colours */
+:root{color-scheme:dark;--bg:#0a0a0b;--ink:#f4f4f4;--mut:#a2a2a6;--line:#e4e4e4;--soft:#1b1b1d;--felt:#1a1b1d;--edge:#2e2e32;--ok:#2bdc6b;--bad:#ff4d55}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{line-height:1.05;margin:0}
-button,select{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.1}
+button,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.sub{color:var(--mut);font-size:14px;max-width:75ch}.hint{font-size:13px;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-.wrap{max-width:1240px;margin:0 auto;padding:24px 16px 64px}
-header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;border-bottom:3px solid var(--line);padding-bottom:14px;margin-bottom:22px}
-h1{font-size:clamp(28px,4.5vw,44px);font-weight:800;letter-spacing:-.02em}
-.sub{color:var(--mut);font-size:14px}
-.dsn{display:flex;gap:0;border:3px solid var(--line);border-radius:12px;overflow:hidden;width:max-content;max-width:100%;margin-bottom:18px}
-.dsn button{border:0;background:var(--bg);padding:10px 22px;min-height:48px;font-size:18px;font-weight:800;cursor:pointer;border-right:3px solid var(--line)}
-.dsn button:last-child{border-right:0}.dsn button small{font-weight:400;font-size:13px;opacity:.7}
-.dsn button[aria-selected=true]{background:var(--ink);color:var(--bg)}
-#app:empty::before{content:"Loading trainer…";color:var(--mut)}
+.wrap{max-width:1240px;margin:0 auto;padding:14px 16px 64px}
+h1{font-size:22px;font-weight:800;letter-spacing:-.01em;margin-bottom:10px}
+.dsn{display:flex;gap:6px;margin-bottom:10px}
+.dsn button{border:0;background:var(--soft);padding:8px 16px;min-height:44px;font-weight:600;border-radius:10px}
+.dsn button small{font-weight:400;font-size:13px;opacity:.65}
+.dsn button[aria-selected=true]{background:#fff;color:#000}
+@media(min-width:760px){.wrap{position:relative}#app>.dsn{position:absolute;top:8px;right:16px;margin:0}h1{line-height:44px;margin:0 0 6px}}
+@media(max-width:480px){.dsn button{flex:1 1 auto;padding:8px 6px;font-size:14px}.dsn small{display:none}}
+#app:empty::before{content:"Loading the trainer…";color:var(--mut);display:block;padding:40px 0}
 </style>
 <div class="wrap">
-<header><h1>3-bet pot flop trainer</h1><div class="sub">PLO · OOP 3-bettor vs IP caller · Suits: ♠ black ♥ red ♦ blue ♣ green</div></header>
+<h1>3-bet pot flop trainer</h1>
 <div id="app"></div>
 </div>
-
 <style>
-.quiz{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
-@media(max-width:880px){.quiz{grid-template-columns:minmax(0,1fr)}}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
-.bar select,.btn{border:2px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 14px;min-height:44px;cursor:pointer;font-size:16px}
-.btn.pri{background:var(--ink);color:var(--bg);font-weight:600}
-.score{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}
+.game{position:relative;border:1px solid var(--edge);border-radius:18px;overflow:hidden;background:#101012}
+.hud{display:flex;align-items:center;gap:8px 22px;padding:10px 14px;background:#131315;border-bottom:1px solid var(--edge)}
+.lvl{display:flex;align-items:center;gap:12px;flex:1 1 260px}.badge{width:48px;height:48px;flex:none;filter:drop-shadow(0 3px 5px #000a)}.lv2{flex:1}
+.lvn{display:flex;justify-content:space-between;align-items:baseline;gap:10px;white-space:nowrap}.lvn b{font-weight:800;font-size:17px}.lvn span{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.xp{height:10px;border-radius:9px;background:#2a2a2e;overflow:hidden;margin-top:4px}.xp i{display:block;height:100%;border-radius:9px;background:#fff;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.stat{position:relative;text-align:center;min-width:86px;line-height:1.2;padding-bottom:3px}.stat b{display:block;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}.stat small{font-size:13px;color:var(--mut);font-weight:600}.stat span{font-size:13px;color:var(--mut);white-space:nowrap}
+.stat u{text-decoration:none}
+.hot b{animation:bump .35s cubic-bezier(.2,1.8,.4,1)}.h1 b{color:#8ff0b2}.h2 b{color:var(--ok)}.h3 b{color:var(--ok);text-shadow:0 0 16px var(--ok)}
+@keyframes bump{from{transform:scale(1.7)}}
+.tools{display:flex;gap:6px}.ic{width:44px;height:44px;border:0;border-radius:10px;background:var(--soft);display:grid;place-items:center;color:var(--mut)}.ic[aria-pressed=true]{color:#fff}.ic:hover{background:#2a2a2e}
+.stage{position:relative;height:clamp(330px,54vh,600px);background:#0a0a0b;overflow:hidden}
+.stage canvas{display:block;width:100%;height:100%}
+.ov{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.shuf{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut)}
+.plate,.tagl{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}
+.plate{background:#0d0d0ee8;border:2px solid #4a4a50;border-radius:12px;padding:4px 16px;text-align:center;line-height:1.3;transition:border-color .2s,box-shadow .2s}
+.plate strong{display:block;font-size:14px}.plate span{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.plate.act{border-color:#fff;box-shadow:0 0 22px #ffffff70}
+.tagl{background:#fff;color:#000;font-weight:800;font-size:13px;border-radius:7px;padding:2px 9px;opacity:0;transition:opacity .2s;font-variant-numeric:tabular-nums}
+.tagl.on{opacity:1}.tagl.pot{opacity:1;background:#0d0d0ed0;color:#fff;font-weight:600}
+.res{position:absolute;left:calc(var(--fl,190px) - 176px);top:50%;width:166px;transform:translateY(-50%);border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 20%,#0a0a0bf0);border-radius:12px;padding:8px 11px;font-size:13px;line-height:1.35;display:flex;flex-direction:column;gap:1px;z-index:3;animation:flipin .4s cubic-bezier(.2,1.4,.4,1)}
+.res b{font-size:17px;font-weight:800;color:var(--ok)}.res .rq{color:#cfcfd2}.res .gx{font-weight:800;margin-top:2px}
+.res.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 20%,#0a0a0bf0)}.res.bad b{color:var(--bad)}
+@keyframes flipin{from{opacity:0;transform:translateY(-50%) perspective(500px) rotateY(-80deg)}}
+.res.strip{position:static;transform:none;width:auto;flex-flow:row wrap;gap:0 10px;align-items:baseline;padding:6px 10px;margin-bottom:10px;animation:sl .25s ease-out}.res.strip b{font-size:15px}
+.res.strip{min-height:58px;align-content:center}.res.wait{border:1px dashed #4a4a50;background:none;color:var(--mut);align-items:center;animation:none}
+@keyframes sl{from{opacity:0;transform:translateY(-8px)}}
+.fly{position:absolute;left:0;top:0;z-index:6;font-weight:800;font-size:30px;white-space:nowrap;pointer-events:none;text-shadow:0 2px 12px #000,0 0 3px #000}.fly.ok{color:var(--ok)}.fly.near{color:#fff}
+.up{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:radial-gradient(closest-side,#000d,#0008);animation:fade .25s;cursor:pointer}.upc{text-align:center;animation:rise .6s cubic-bezier(.2,1.5,.4,1)}
+.up h2{font-size:clamp(28px,5vw,46px);font-weight:800;letter-spacing:-.02em;margin:8px 0 4px}.up p{color:#d5d5d8;font-size:17px}
+.spin{perspective:700px}.badge.big{width:clamp(96px,17vh,150px);height:clamp(96px,17vh,150px);animation:spin 1.5s cubic-bezier(.15,.7,.2,1)}
+@keyframes spin{from{transform:rotateY(1080deg) scale(.3)}}@keyframes fade{from{opacity:0}}@keyframes rise{from{opacity:0;transform:translateY(40px) scale(.8)}}
+.dock{padding:12px 16px 14px;border-top:1px solid var(--edge);background:#131315;min-height:206px;display:flex;flex-direction:column}
+.dtop{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mut);margin-bottom:8px}.pips{display:flex;gap:4px;flex:none}.pips i{width:18px;height:6px;border-radius:4px;background:#34343a;transition:background .3s}.pips .now{background:#fff}.pips .ok{background:var(--ok)}.pips .no{background:var(--bad)}
+.ask{animation:sl .25s ease-out}.ask h2{font-size:24px;font-weight:800;letter-spacing:-.01em;margin-bottom:12px}.ask h2 small{font-size:14px;font-weight:400;color:var(--mut);margin-left:10px;letter-spacing:0}
+.opts{display:flex;gap:10px}
+.opt,.next{position:relative;flex:1 1 0;min-height:56px;border:0;border-radius:12px;background:#fff;color:#000;font-weight:800;font-size:19px;line-height:1.15;padding:6px 8px;box-shadow:0 5px 0 #8b8b90;transition:transform .07s,box-shadow .07s,background .15s;font-variant-numeric:tabular-nums;touch-action:manipulation}
+.opt:hover,.next:hover{background:#e3e3e6}.opt:active,.next:active{transform:translateY(4px);box-shadow:0 1px 0 #8b8b90}
+.opt kbd{position:absolute;left:9px;top:6px;font:600 13px Inter,sans-serif;color:#77777c}.next kbd{font:inherit;opacity:.5}
+@media(hover:none){.opt kbd,.next kbd{display:none}}
+.pickr{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:14px;font-size:14px;color:var(--mut)}
+.pickr select{background:var(--soft);color:var(--ink);border:1px solid var(--edge);border-radius:9px;min-height:44px;padding:6px 10px;font-size:16px;margin-left:6px;max-width:min(330px,56vw)}.skip{border:0;background:none;color:var(--mut);min-height:44px;padding:0 8px}.skip:hover{color:#fff}
+.fin{animation:sl .3s ease-out}.fh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-bottom:12px}.fh h2{font-size:26px;font-weight:800}.stars{display:flex;gap:3px}
+.star{width:32px;height:32px;fill:#2f2f34}.star.on{fill:#fff;animation:star .45s cubic-bezier(.2,1.9,.4,1) backwards}@keyframes star{from{transform:scale(0) rotate(-120deg)}}
+.fx{font-variant-numeric:tabular-nums}.next{flex:0 0 auto;margin-left:auto;padding:6px 22px;font-size:17px;min-height:48px}
+.recap{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;margin-bottom:8px}
+.recap div{border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.35;background:color-mix(in srgb,var(--ok) 13%,#131315)}.recap .no{background:color-mix(in srgb,var(--bad) 17%,#131315)}.recap span{display:block;color:#c9c9cc}.recap b{font-size:17px;font-weight:800}.recap s{color:var(--bad);font-weight:600;font-size:14px}
+@media(max-width:820px){.hud{flex-wrap:wrap;gap:8px 14px;padding:10px 12px}.lvl{flex:1 1 100%}.stat{flex:1 1 0;min-width:0}}
+@media(max-width:480px){.stat u{display:none}.stage{height:clamp(300px,43vh,430px)}.badge{width:42px;height:42px}.stat b{font-size:18px}.dock{padding:10px 12px 12px}.opts{gap:7px}.opt{font-size:16px;padding:6px 3px}.ask h2{font-size:21px}.plate{padding:2px 10px}.fly{font-size:24px}.next{margin-left:0;flex:1 1 100%}.recap{grid-template-columns:repeat(2,minmax(0,1fr))}.ic{width:40px}}
+/* flat table fallback */
+.stage.flat{height:auto;padding:14px 12px;--fl:200px}.stage.flat>div:first-child{max-width:720px;margin:auto}.stage.flat .res{left:14px}@media(max-width:700px){.stage.flat .res{position:static;transform:none;width:auto;flex-flow:row wrap;gap:0 10px;margin-top:10px;animation:sl .25s}}
 .table{position:relative;aspect-ratio:16/11;width:100%}
 .felt{position:absolute;inset:15% 3%;border:3px solid var(--line);border-radius:999px;background:var(--felt);box-shadow:inset 0 0 0 10px var(--bg),inset 0 0 0 12px var(--line)}
 .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
@@ -64,39 +109,20 @@ h1{font-size:clamp(28px,4.5vw,44px);font-weight:800;letter-spacing:-.02em}
 .chips u{position:absolute;left:0;width:24px;height:10px;border-radius:50%;border:2px solid var(--line);background:var(--bg)}
 .chips u:nth-child(2n){background:var(--ink)}
 .say{border:2px solid var(--line);border-radius:6px;padding:1px 8px;background:var(--bg);font-size:13px}
-.line{margin:10px 0 0;font-size:14px;color:var(--mut);text-align:center}
-.qs{display:flex;flex-direction:column;gap:14px}
-.q{border-top:2px solid var(--line);padding-top:12px}
-.q h3{margin:0 0 8px;font-size:16px;display:flex;justify-content:space-between;gap:8px}
-.q h3 small{color:var(--mut);font-weight:400;font-size:13px}
-.opts{display:flex;flex-wrap:wrap;gap:8px}
-.opt{border:2px solid var(--line);background:var(--bg);border-radius:8px;min-height:44px;min-width:72px;padding:8px 14px;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums}
-.opt:hover:not(:disabled){background:var(--soft)}
-.opt:disabled{cursor:default}
-.opt.right{background:var(--ink);color:var(--bg)}
-.opt.wrong{text-decoration:line-through;border-style:dashed;color:var(--mut)}
-.fb{margin-top:6px;font-size:14px}
-.fb.ok{font-weight:600}
-.done{border:3px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px}
-.done b{font-size:16px}
-.hint{font-size:13px;color:var(--mut)}
-.step{font-size:13px;color:var(--mut);margin-bottom:4px}
-.q h3,.done h3{font-size:20px;margin:0 0 12px}
-.q .opts{margin-bottom:10px}.opt{min-width:84px;min-height:52px;font-size:17px}
-.res{position:absolute;left:2%;top:50%;transform:translateY(-50%);width:min(24%,170px);background:var(--bg);border:3px solid var(--line);border-radius:10px;padding:7px 9px;font-size:12px;line-height:1.35;z-index:3;display:flex;flex-direction:column;gap:1px;animation:pop .18s ease-out}
-.res{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
-.res.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--bg))}
-.res b{font-size:15px;color:var(--ok)}.res.bad b{color:var(--bad)}.res .rq{color:var(--mut)}
-@keyframes pop{from{opacity:0;transform:translate(-6px,-50%)}}
-.sum{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
-.sum td{border-top:1px solid var(--line);padding:5px 6px 5px 0;vertical-align:top}
-.sum td:first-child{width:18px;font-weight:800;color:var(--ok)}
-.sum tr td{background:color-mix(in srgb,var(--ok) 10%,var(--bg))}
-.sum tr.miss td{background:color-mix(in srgb,var(--bad) 12%,var(--bg))}.sum tr.miss td:first-child{color:var(--bad)}
-@media(max-width:600px){.table{aspect-ratio:4/5}.felt{inset:17% 1%;border-radius:48%/32%}.seat{min-width:0;padding:4px 10px}.seat.act{padding:2px 8px}.bet.top{top:24%}.bet.bot{bottom:24%}}
+.line{display:none}
+@media(max-width:600px){.table{aspect-ratio:1/1}.felt{inset:15% 1%;border-radius:44%/38%}.seat{min-width:0;padding:4px 10px}.bet.top{top:23%}.bet.bot{bottom:23%}.pickr{white-space:nowrap}.pickr select{max-width:52vw}}
 </style>
-
 <style>
+.prog{margin-top:44px}.prog h2,.map h2{font-size:clamp(26px,3.6vw,34px);font-weight:800;letter-spacing:-.02em;margin-bottom:8px}
+.ladder{position:relative;display:flex;gap:6px;overflow-x:auto;margin:18px 0 26px;padding-bottom:8px}
+.ladder div{flex:1 0 92px;background:var(--soft);border-radius:12px;padding:10px 8px;text-align:center;color:var(--mut);line-height:1.3}.ladder i{font-style:normal;font-size:13px;display:block}.ladder b{display:block;font-weight:800;font-size:15px}.ladder span{font-size:13px;display:block;min-height:17px}
+.ladder .past{color:#fff;background:#2b2b2f}.ladder .now{background:#fff;color:#000}
+.pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}@media(max-width:900px){.pg{grid-template-columns:minmax(0,1fr)}}
+.pg h3{font-size:17px;font-weight:800;margin:0 0 10px}.ab+h3{margin-top:24px}
+.ab{display:grid;grid-template-columns:10.5em minmax(0,1fr) 4.4em;gap:10px;align-items:center;font-size:14px;padding:4px 0}.ab div{height:10px;border-radius:9px;background:#2a2a2e;overflow:hidden}.ab i{display:block;height:100%;background:#fff;border-radius:9px;transition:width .6s}.ab b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.recs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.recs b{display:block;font-size:30px;font-weight:800;line-height:1.1}.recs span{font-size:13px;color:var(--mut)}
+.felts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.felts button{display:flex;align-items:center;gap:10px;border:2px solid transparent;background:var(--soft);border-radius:12px;padding:8px;min-height:56px;text-align:left;font-weight:600;font-size:14px;line-height:1.25}.felts i{width:40px;height:28px;border-radius:14px;border:3px solid #000;outline:1px solid #55555a;flex:none}.felts small{display:block;color:var(--mut);font-weight:400;font-size:13px}.felts button[aria-pressed=true]{border-color:#fff}.felts button:disabled{cursor:not-allowed;color:var(--mut)}.felts button:disabled i{opacity:.4}
+.rst{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;font-size:14px}.rst button{border:1px solid var(--edge);background:none;border-radius:9px;min-height:44px;padding:0 14px;color:var(--mut)}.rst button:hover{color:#fff}
 .map{margin-top:48px;border-top:3px solid var(--line);padding-top:20px}
 .map h2{font-size:clamp(26px,3.6vw,36px);font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
 .tabs{display:flex;overflow-x:auto;border:2px solid var(--line);border-radius:10px;margin:14px 0 0;width:max-content;max-width:100%}
@@ -118,16 +144,13 @@ h1{font-size:clamp(28px,4.5vw,44px);font-weight:800;letter-spacing:-.02em}
 .cz{font-size:11px;font-weight:600}.cf{font-size:16px;font-weight:800}
 .legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:13px}
 .legend i{width:140px;height:12px;border:1.5px solid var(--line);border-radius:3px;background:linear-gradient(90deg,var(--bg),var(--ink))}
+.map{border-top:1px solid var(--edge)}.tabs{border:0;gap:6px;border-radius:0}.tabs button{border:0;border-radius:10px;background:var(--soft)}.cell{border:0}.cell.na{border:1.5px dashed #4a4a50}.grid td.e{border-color:#333}.cz{font-size:13px}
 </style>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
 <script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js"></script>
 <script>
 fetch('data.json').then(r => r.json()).then(RAW => {
-const {useState, useEffect, useCallback} = React;
-const html = htm.bind(React.createElement);
-
 const POT = 22.5;
 const pct = s => s === 'POT' ? 100 : parseFloat(s);
 const fx = v => String(+(+v).toFixed(1));
@@ -206,34 +229,366 @@ function steps(f, d) {
   return s;
 }
 
+
+// ---------- sound: everything is synthesised, no files ----------
+const SFX = (() => {
+  let c, out, wet, nb, on = true, lastChip = 0;
+  const init = () => {
+    if (c) { if (c.state === 'suspended') c.resume(); return; }
+    const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    c = new A();
+    const comp = c.createDynamicsCompressor(); comp.connect(c.destination);
+    out = c.createGain(); out.gain.value = .55; out.connect(comp);
+    nb = c.createBuffer(1, c.sampleRate, c.sampleRate);
+    const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const ir = c.createBuffer(2, c.sampleRate * 1.1, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const x = ir.getChannelData(ch); for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / x.length, 3.2); }
+    const cv = c.createConvolver(); cv.buffer = ir; wet = c.createGain(); wet.gain.value = .22; wet.connect(cv); cv.connect(out);
+  };
+  const ok = () => c && on && c.state === 'running';
+  const env = (t, g, a, dur) => { const n = c.createGain(); n.gain.setValueAtTime(.0001, t); n.gain.linearRampToValueAtTime(g, t + a); n.gain.exponentialRampToValueAtTime(.0001, t + a + dur); n.connect(out); n.connect(wet); return n; };
+  const tone = (dt, f, f1, dur, g, type = 'sine', a = .003) => { const t = c.currentTime + dt, o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (f1 !== f) o.frequency.exponentialRampToValueAtTime(f1, t + dur); o.connect(env(t, g, a, dur)); o.start(t); o.stop(t + dur + .05); };
+  const hiss = (dt, type, f, f1, q, dur, g, a = .004) => { const t = c.currentTime + dt, s = c.createBufferSource(), b = c.createBiquadFilter(); s.buffer = nb; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(f1, t + dur); s.connect(b); b.connect(env(t, g, a, dur)); s.start(t, Math.random() * .7); s.stop(t + a + dur + .05); };
+  const bell = (dt, f, g, dur = .5) => { tone(dt, f, f, dur, g, 'triangle'); tone(dt, f * 2, f * 2, dur * .6, g * .35); tone(dt, f * 3.01, f * 3.01, dur * .25, g * .15); };
+  const P5 = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5, 1567.98, 1760];
+  const w = fn => (...a) => { if (ok()) fn(...a); };
+  return {
+    init, set: v => { on = v; },
+    chip: w((v = 1) => { if (c.currentTime - lastChip < .018) return; lastChip = c.currentTime; const k = .92 + Math.random() * .2; [2350, 3870, 5480, 7650].forEach((f, i) => tone(0, f * k, f * k, .035 + .03 / (i + 1), .075 * v / (i + 1))); hiss(0, 'highpass', 5200, 5200, .5, .018, .09 * v, .001); }),
+    slide: w(() => hiss(0, 'bandpass', 2600, 900, .8, .16, .2, .03)),
+    flip: w(() => { hiss(0, 'highpass', 2200, 3400, .5, .035, .24, .001); tone(0, 210, 120, .05, .18); }),
+    knock: w(() => [0, .13].forEach(d => { tone(d, 165, 92, .09, .55); hiss(d, 'lowpass', 1100, 400, .7, .03, .3, .001); })),
+    sweep: w(() => { hiss(0, 'bandpass', 3200, 1700, .6, .3, .12, .08); }),
+    good: w(n => { const i = Math.min(n - 1, 7); bell(0, P5[i], .2); bell(.075, P5[i + 2], .2); }),
+    bad: w(() => { tone(0, 185, 130, .22, .22, 'triangle'); tone(.1, 138, 92, .34, .26, 'triangle'); hiss(0, 'lowpass', 500, 160, .7, .12, .3); }),
+    star: w(i => bell(0, P5[4 + i * 2 - (i > 1 ? 1 : 0)], .16, .4)),
+    perfect: w(() => [0, 2, 3, 5, 7, 8].forEach((n, i) => bell(i * .06, P5[n], .15, .45))),
+    level: w(() => { [261.6, 329.6, 392, 523.3, 659.3, 784, 1046.5].forEach((f, i) => { bell(i * .085, f, .2, .7); }); [523.3, 659.3, 784, 1046.5].forEach(f => tone(.66, f, f, 1.3, .08, 'triangle', .04)); hiss(.6, 'highpass', 4000, 9000, .5, 1, .05, .3); }),
+    tick: w(() => tone(0, 1250, 1250, .02, .05, 'square'))
+  };
+})();
+['pointerdown', 'keydown', 'touchend'].forEach(e => addEventListener(e, SFX.init, {passive: true}));
+
+// ---------- 3D table ----------
+const SUIT = {s: '#121212', h: '#d4141c', d: '#1559d6', c: '#138a36'};
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+function drawSuit(g, s, x, y, r) {
+  g.beginPath();
+  if (s === 'd') { g.moveTo(x, y - r * 1.08); g.lineTo(x + r * .8, y); g.lineTo(x, y + r * 1.08); g.lineTo(x - r * .8, y); }
+  else if (s === 'h') { g.moveTo(x, y + r); g.bezierCurveTo(x - r * 1.65, y - r * .1, x - r * .8, y - r * 1.35, x, y - r * .42); g.bezierCurveTo(x + r * .8, y - r * 1.35, x + r * 1.65, y - r * .1, x, y + r); }
+  else {
+    if (s === 's') { g.moveTo(x, y - r); g.bezierCurveTo(x - r * 1.6, y + r * .1, x - r * .8, y + r * 1.05, x, y + r * .36); g.bezierCurveTo(x + r * .8, y + r * 1.05, x + r * 1.6, y + r * .1, x, y - r); }
+    else { [[0, -.5], [-.5, .2], [.5, .2], [0, .02]].forEach(([a, b]) => { g.beginPath(); g.arc(x + a * r, y + b * r, r * .49, 0, 7); g.fill(); }); }
+    g.fill(); g.beginPath();
+    g.moveTo(x - r * .1, y); g.lineTo(x - r * .4, y + r); g.lineTo(x + r * .4, y + r); g.lineTo(x + r * .1, y);
+  }
+  g.fill();
+}
+
+const FELTS = [
+  {n: 'Charcoal', lv: 1, felt: '#26282b', ink: '#ffffff', back: '#111111'},
+  {n: 'Midnight', lv: 3, felt: '#14305c', ink: '#ffffff', back: '#0d2350'},
+  {n: 'Bottle green', lv: 5, felt: '#12492f', ink: '#ffffff', back: '#0b3a24'},
+  {n: 'Oxblood', lv: 7, felt: '#5e1721', ink: '#ffffff', back: '#4a0f18'},
+  {n: 'Ivory', lv: 10, felt: '#d8d5cc', ink: '#111111', back: '#111111'},
+  {n: 'Blackout', lv: 13, felt: '#08080a', ink: '#ffffff', back: '#f2f2f2'}
+];
+
+function makeStage(host, canvas, ov, hooks) {
+  const T = THREE;
+  const R = new T.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance'});
+  R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+  R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.2;
+  const scene = new T.Scene(); scene.background = new T.Color('#0a0a0b'); scene.fog = new T.Fog('#0a0a0b', 24, 46);
+  const cam = new T.PerspectiveCamera(30, 1, .5, 90);
+  const maxA = R.capabilities.getMaxAnisotropy();
+
+  { // soft studio reflections
+    const es = new T.Scene(); es.background = new T.Color(0x060607);
+    const bx = (x, y, z, sx, sy, sz, k) => { const m = new T.Mesh(new T.BoxGeometry(sx, sy, sz), new T.MeshBasicMaterial({color: new T.Color(k, k, k)})); m.position.set(x, y, z); es.add(m); };
+    bx(0, 9, 0, 9, .2, 4, 9); bx(-9, 3, -4, .2, 3, 7, 3); bx(9, 3, -4, .2, 3, 7, 3); bx(0, 3, 10, 9, 1.5, .2, 1.6);
+    const pm = new T.PMREMGenerator(R); scene.environment = pm.fromScene(es, .05).texture; pm.dispose();
+  }
+  scene.add(new T.HemisphereLight(0xffffff, 0x101012, .35));
+  const key = new T.SpotLight(0xfff6ea, 3.6, 0, .62, .75, 0);
+  key.position.set(-1.6, 13, 3.2); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; key.shadow.normalBias = .012; key.shadow.radius = 5;
+  key.shadow.camera.near = 5; key.shadow.camera.far = 24;
+  const rim = new T.SpotLight(0xcfe0ff, 1.5, 0, .8, 1, 0); rim.position.set(3, 7, -12);
+  const pulse = new T.PointLight(0xffffff, 0, 0, 0); pulse.position.set(0, 3.5, 0);
+  scene.add(key, key.target, rim, rim.target, pulse);
+
+  const tex = (w, h, draw, rep) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h); const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = maxA; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; return t; };
+  const std = o => new T.MeshStandardMaterial(o);
+
+  // ---- tweens, driven by step(dt) so nothing depends on wall time
+  let tw = [];
+  const E3 = x => 1 - Math.pow(1 - x, 3), IO = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2, BK = x => 1 + 2.4 * Math.pow(x - 1, 3) + 1.4 * Math.pow(x - 1, 2);
+  const run = (d, f, o = {}) => { const t = {t: -(o.delay || 0), d: RM ? Math.min(d, .12) : d, f, e: o.e || E3, end: o.end, go: o.go}; tw.push(t); return t; };
+  const fly = (m, to, o = {}) => {
+    if (m._t) m._t.dead = true;
+    let a, r0; const h = o.h ?? .8;
+    m._t = run(o.d || .4, k => {
+      m.position.lerpVectors(a, to, k); m.position.y += Math.sin(k * Math.PI) * h;
+      if (o.ry != null) m.rotation.y = r0 + (o.ry - r0) * k;
+      if (o.on) o.on(k);
+    }, {delay: o.delay, e: o.e || IO, go: () => { a = m.position.clone(); r0 = m.rotation.y; if (o.go) o.go(); }, end: () => { m._t = null; if (o.end) o.end(); }});
+    return m._t;
+  };
+
+  // ---- table
+  const W = 3.9; let L = 0, narrow = false, lay = {};
+  const table = new T.Group(); scene.add(table);
+  const feltT = tex(256, 256, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); const im = g.getImageData(0, 0, w, h); for (let i = 0; i < im.data.length; i += 4) { const v = 205 + Math.random() * 50; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; } g.putImageData(im, 0, 0); }, true);
+  feltT.repeat.set(.55, .55);
+  const feltM = std({map: feltT, roughness: .96, envMapIntensity: .25});
+  const railM = new T.MeshPhysicalMaterial({color: 0x0c0c0d, roughness: .5, clearcoat: .25, clearcoatRoughness: .45, envMapIntensity: .65});
+  const trimM = std({color: 0xdedede, metalness: 1, roughness: .28});
+  const ledM = new T.MeshBasicMaterial({color: 0xffffff, toneMapped: false});
+  const haloM = new T.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: .1, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false});
+  const lineM = new T.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: .32, depthWrite: false});
+  const rr = (l, w) => { const r = Math.min(l, w) * .97, s = new T.Shape(); s.moveTo(-l + r, -w); s.lineTo(l - r, -w); s.absarc(l - r, -w + r, r, -Math.PI / 2, 0); s.lineTo(l, w - r); s.absarc(l - r, w - r, r, 0, Math.PI / 2); s.lineTo(-l + r, w); s.absarc(-l + r, w - r, r, Math.PI / 2, Math.PI); s.lineTo(-l, -w + r); s.absarc(-l + r, -w + r, r, Math.PI, Math.PI * 1.5); return s; };
+  const ringTube = (l, w, rad, y, mat, seg = 10) => {
+    const p = rr(l, w).getSpacedPoints(200); p.pop();
+    const m = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p.map(q => new T.Vector3(q.x, y, q.y)), true), 260, rad, seg, true), mat); table.add(m); return m;
+  };
+  function buildTable() {
+    table.children.slice().forEach(m => { m.geometry.dispose(); table.remove(m); });
+    const felt = new T.Mesh(new T.ShapeGeometry(rr(L, W), 40), feltM); felt.rotation.x = -Math.PI / 2; felt.receiveShadow = true; table.add(felt);
+    const rail = ringTube(L + .34, W + .34, .4, .1, railM, 18); rail.castShadow = rail.receiveShadow = true;
+    ringTube(L - .13, W - .13, .035, .05, ledM, 8); ringTube(L - .13, W - .13, .1, .05, haloM, 8); ringTube(L - .13, W - .13, .19, .05, haloM, 8);
+    ringTube(L + .72, W + .72, .05, -.02, trimM, 8);
+    const s = rr(L - .62, W - .62); s.holes.push(rr(L - .655, W - .655)); const ln = new T.Mesh(new T.ShapeGeometry(s, 40), lineM); ln.rotation.x = -Math.PI / 2; ln.position.y = .006; table.add(ln);
+  }
+  const floor = new T.Mesh(new T.PlaneGeometry(90, 90), std({color: 0x141416, roughness: .9, envMapIntensity: .1})); floor.rotation.x = -Math.PI / 2; floor.position.y = -2.4; floor.receiveShadow = true; scene.add(floor);
+  let decT = null; const decM = new T.MeshBasicMaterial({transparent: true, opacity: .62, depthWrite: false});
+  const decal = new T.Mesh(new T.PlaneGeometry(3.5, .5), decM); decal.rotation.x = -Math.PI / 2; decal.position.set(0, .008, 1.36); scene.add(decal);
+
+  // glow under whoever is to act
+  const glowT = tex(128, 128, (g, w) => { const r = g.createRadialGradient(64, 64, 4, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,.95)'); r.addColorStop(.45, 'rgba(255,255,255,.35)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
+  const glowM = new T.MeshBasicMaterial({map: glowT, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false});
+  const glow = new T.Mesh(new T.PlaneGeometry(4.2, 2.4), glowM); glow.rotation.x = -Math.PI / 2; glow.position.y = .01; scene.add(glow);
+  const waveM = new T.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide, toneMapped: false});
+  const wave = new T.Mesh(new T.RingGeometry(.93, 1, 72), waveM); wave.rotation.x = -Math.PI / 2; wave.position.y = .02; scene.add(wave);
+
+  // ---- cards
+  const CW = 1.3, CH = 1.82;
+  const cardG = (() => { const r = .11, w = CW / 2, h = CH / 2, s = new T.Shape(); s.moveTo(-w + r, -h); s.lineTo(w - r, -h); s.absarc(w - r, -h + r, r, -Math.PI / 2, 0); s.lineTo(w, h - r); s.absarc(w - r, h - r, r, 0, Math.PI / 2); s.lineTo(-w + r, h); s.absarc(-w + r, h - r, r, Math.PI / 2, Math.PI); s.lineTo(-w, -h + r); s.absarc(-w + r, -h + r, r, Math.PI, Math.PI * 1.5);
+    const g = new T.ShapeGeometry(s, 8), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) / CW + .5, u.getY(i) / CH + .5); return g; })();
+  const faceC = {};
+  const face = c => faceC[c.r + c.s] ||= (() => { const t = tex(384, 538, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = SUIT[c.s]; g.font = '800 330px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.save(); g.translate(w / 2, 292); g.scale(1, 1.16); g.fillText(c.r, 0, 0); g.restore(); g.save(); g.translate(w / 2, 418); g.scale(1, 1.12); drawSuit(g, c.s, 0, 0, 84); g.restore(); g.strokeStyle = '#c9c9c9'; g.lineWidth = 5; g.strokeRect(2, 2, w - 4, h - 4); });
+    return new T.MeshBasicMaterial({map: t, color: 0xf3f3f3, toneMapped: false}); })();
+  const backM = std({color: 0xb4b4b4, roughness: .6, envMapIntensity: .25, toneMapped: false});
+  const mkCard = (c, k = 1) => {
+    const g = new T.Group(), f = new T.Mesh(cardG, c ? face(c) : backM), b = new T.Mesh(cardG, backM);
+    f.position.z = .011; b.position.z = -.011; b.rotation.y = Math.PI; f.castShadow = b.castShadow = true; f.receiveShadow = true;
+    g.add(f, b); g.scale.setScalar(k); g.rotation.set(-Math.PI / 2, Math.PI, 0); scene.add(g); return g;
+  };
+  let flop = [], hole = [], deck = null;
+
+  // ---- chips
+  const CR = .285, CHH = .085;
+  const chipG = new T.CylinderGeometry(CR, CR, CHH, 36); chipG.groups.length = 2; // the underside is never seen
+  const DEN = {25: ['#141414', '#f4f4f4'], 5: ['#c5141b', '#ffffff'], 1: ['#f4f4f4', '#1559d6'], .5: ['#12803a', '#ffffff']};
+  const chipM = {};
+  Object.entries(DEN).forEach(([d, [a, b]]) => {
+    const side = tex(512, 32, (g, w, h) => { g.fillStyle = a; g.fillRect(0, 0, w, h); g.fillStyle = b; for (let i = 0; i < 8; i++) g.fillRect(i * 64 + 18, 0, 28, h); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, 0, w, 3); g.fillRect(0, h - 3, w, 3); });
+    const top = tex(192, 192, (g, w) => { g.translate(96, 96); g.fillStyle = a; g.beginPath(); g.arc(0, 0, 96, 0, 7); g.fill(); g.fillStyle = b; for (let i = 0; i < 8; i++) { g.save(); g.rotate(i * Math.PI / 4 + .36); g.fillRect(68, -13, 28, 26); g.restore(); } g.lineWidth = 4; g.strokeStyle = b; g.beginPath(); g.arc(0, 0, 60, 0, 7); g.stroke(); g.fillStyle = b; g.font = '800 ' + (d === '0.5' ? 46 : 62) + 'px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(d === '0.5' ? '½' : d, 0, 4); });
+    const ms = std({map: side, color: 0xd0d0d0, roughness: .5, envMapIntensity: .4, toneMapped: false}), mt = std({map: top, color: 0xb4b4b4, roughness: .55, envMapIntensity: .3, toneMapped: false}); chipM[d] = [ms, mt, mt];
+  });
+  const pool = {25: [], 5: [], 1: [], .5: []};
+  const grab = d => { let m = pool[d].pop(); if (!m) { m = new T.Mesh(chipG, chipM[d]); m.castShadow = m.receiveShadow = true; m.den = d; scene.add(m); } m.visible = true; m.rotation.y = Math.random() * 6; return m; };
+  const drop = m => { if (m._t) { m._t.dead = true; m._t = null; } m.visible = false; pool[m.den].push(m); };
+  const piles = (amt, x, z, centre) => {
+    let a = Math.round(amt * 2) / 2; const out = []; if (a <= 0) return out;
+    const q = Math.max(0, Math.floor(a / 25) - 1); a -= q * 25; const v = Math.max(0, Math.floor(a / 5) - 1); a -= v * 5; const o = Math.floor(a); a -= o;
+    const cols = [Array(q).fill(25), Array(v).fill(5), [...Array(o).fill(1), ...(a ? [.5] : [])]].filter(c => c.length);
+    const sp = CR * 2 + .06, x0 = centre ? x - (cols.length - 1) * sp / 2 : x;
+    cols.forEach((c, i) => c.forEach((d, j) => out.push({d, p: new T.Vector3(x0 + i * sp + (Math.random() - .5) * .025, CHH / 2 + j * CHH + .004, z + (Math.random() - .5) * .025)})));
+    out.right = x0 + (cols.length - 1) * sp + CR; return out;
+  };
+  const S = {ip: {bet: [], stack: [], amt: 0}, oop: {bet: [], stack: [], amt: 0}, pot: []};
+  const setStack = (who, amt) => { const s = S[who]; s.stack.forEach(drop); s.stack = piles(amt, ...lay.stack[who]).map(c => { const m = grab(c.d); m.position.copy(c.p); return m; }); };
+
+  const btn = new T.Mesh(new T.CylinderGeometry(.25, .25, .07, 36), (() => { const t = tex(128, 128, (g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#111'; g.font = '800 84px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('D', 64, 70); }); const s = std({color: 0xa0a0a0, roughness: .4}), m = std({map: t, color: 0x909090, roughness: .5}); return [s, m, m]; })());
+  btn.rotation.y = Math.PI / 2; btn.castShadow = true; scene.add(btn);
+
+  // ---- confetti
+  const N = 240, inst = new T.InstancedMesh(new T.BoxGeometry(.11, .11, .014), new T.MeshBasicMaterial({toneMapped: false}), N), bits = [];
+  inst.frustumCulled = false; scene.add(inst);
+  const o3 = new T.Object3D(), col = new T.Color(), zero = new T.Matrix4().makeScale(0, 0, 0);
+  for (let i = 0; i < N; i++) { bits.push({l: 0, p: new T.Vector3(), v: new T.Vector3(), r: new T.Vector3(), w: new T.Vector3()}); inst.setMatrixAt(i, zero); inst.setColorAt(i, col.set('#fff')); }
+  let bi = 0;
+  const burst = (n, cols, from, pw, up) => { if (RM) return; for (let i = 0; i < n; i++) { const b = bits[bi], a = Math.random() * 6.28, s = pw * (.35 + Math.random() * .75); inst.setColorAt(bi, col.set(cols[i % cols.length])); b.l = 1.1 + Math.random() * .7; b.p.set(from[0] + (Math.random() - .5) * (from[3] || .6), from[1], from[2] + (Math.random() - .5) * (from[4] || .6)); b.v.set(Math.cos(a) * s, up * (.6 + Math.random() * .6), Math.sin(a) * s); b.r.set(a, a * 2, a * 3); b.w.set(Math.random() * 14 - 7, Math.random() * 14 - 7, Math.random() * 14 - 7); bi = (bi + 1) % N; } inst.instanceColor.needsUpdate = true; };
+  const DECK4 = ['#ffffff', '#ff3b44', '#4b8dff', '#33d06a'];
+
+  // ---- HTML labels pinned to the table
+  const lab = (cls, html) => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; ov.appendChild(e); return {e, p: new T.Vector3(), w: 0, h: 0}; };
+  const plate = {ip: lab('plate', '<strong>BTN · IP</strong><span></span>'), oop: lab('plate', '<strong>BB · OOP (you)</strong><span></span>')};
+  const betL = {ip: lab('tagl', ''), oop: lab('tagl', '')}, potL = lab('tagl pot', 'Pot ' + POT + ' bb');
+  const measure = l => { l.w = l.e.offsetWidth; l.h = l.e.offsetHeight; };
+  const say = (who, b) => { const l = betL[who]; if (!b) { l.e.classList.remove('on'); l.txt = ''; return; } const f = v => { l.e.textContent = b.word + (b.amt != null ? ' ' + fx(v) + ' bb' : ''); }; f(b.amt ?? 0); measure(l); l.e.classList.add('on'); if (b.amt != null && !RM) { l.n = run(.55, k => { if (l.cur === b) f(b.amt * k); }, {end: () => { if (l.cur === b) f(b.amt); }}); } l.cur = b; };
+  const plateAmt = (who, v) => { plate[who].e.lastChild.textContent = (who === 'ip' ? 'Caller · ' : '3-bettor · ') + (v <= 0 ? 'all-in' : fx(v) + ' bb'); measure(plate[who]); };
+
+  function relayout() {
+    narrow = L < 4.25; const hz = W - .95;
+    lay = {hx: narrow ? -.66 : 0, hz, stack: {ip: [narrow ? .82 : 1.72, -hz], oop: [narrow ? .82 : 1.72, hz]}, bet: {ip: [narrow ? .62 : 0, narrow ? -1.9 : -1.76], oop: [narrow ? -.35 : 0, 2.02]}, pot: narrow ? [-1.42, -2.02] : [3.2, 0], deck: narrow ? [L + 1.5, -2.6] : [L - 1.2, -1.95]};
+    btn.position.set(narrow ? -2.12 : -1.72, .04, narrow ? -2.5 : -hz + .1);
+    plate.ip.p.set(0, .35, -W - .42); plate.oop.p.set(0, .35, W + .42);
+    potL.p.set(lay.pot[0], 0, lay.pot[1] + (narrow ? .46 : .62));
+  }
+
+  // ---- camera
+  let cap = 2, vw = 1, vh = 1, camP = new T.Vector3(), camT = new T.Vector3(), fov = 30, punch = 0, shake = 0, mx = 0, my = 0, cx = 0, cy = 0;
+  const v3 = new T.Vector3();
+  function fit() {
+    vw = host.clientWidth; vh = host.clientHeight; if (!vw || !vh) return;
+    R.setPixelRatio(Math.min(devicePixelRatio || 1, cap)); R.setSize(vw, vh, false); cam.aspect = vw / vh; cam.fov = fov;
+    const nl = clamp(vw / vh * 4.35 - .9, 2.72, 6.3);
+    if (Math.abs(nl - L) > .1) { L = nl; relayout(); buildTable(); if (flop.length) snap(); }
+    const el = (narrow ? 64 : 60) * Math.PI / 180, pts = [[-L - .8, 0], [L + .8, 0], [0, -W - .95], [0, W + .95], [L * .72, W * .8], [-L * .72, W * .8]];
+    let tz = 0;
+    for (let k = 0; k < 8; k++) {
+      let d = 10, y0, y1;
+      for (; d < 60; d += .15) {
+        cam.position.set(0, Math.sin(el) * d, tz + Math.cos(el) * d); cam.lookAt(0, 0, tz); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+        let good = true; y0 = 9; y1 = -9;
+        for (const [x, z] of pts) { v3.set(x, 0, z).project(cam); if (Math.abs(v3.x) > .985) good = false; y0 = Math.min(y0, v3.y); y1 = Math.max(y1, v3.y); }
+        if (good && y1 - y0 < 1.93) break;
+      }
+      if (Math.abs(y0 + y1) < .01) break; tz -= (y0 + y1) * 2.6;
+    }
+    camP.copy(cam.position); camT.set(0, 0, tz);
+    v3.set(-1.42 - CW / 2 - .22, 0, 0).project(cam); const fl = (v3.x + 1) / 2 * vw; host.style.setProperty('--fl', fl + 'px'); hooks.room(fl);
+    Object.values(plate).concat(Object.values(betL), potL).forEach(measure);
+  }
+
+  // ---- state
+  let cur = null, act = null, led = new T.Color('#fff'), ledTo = new T.Color('#fff'), heat = 0, hold = 0, time = 0;
+  const vec = (a, y = 0) => new T.Vector3(a[0], y, a[1]);
+  const flopAt = i => new T.Vector3((i - 1) * 1.42, .03, 0);
+  const holeAt = (who, i) => { const s = who === 'ip' ? -1 : 1; return new T.Vector3(lay.hx + (i - 1.5) * .46, .02 + i * .014, s * lay.hz + Math.abs(i - 1.5) * .03 * s); };
+
+  function setBet(who, b, quick) {
+    const s = S[who], amt = b && b.amt || 0;
+    if (Math.abs(s.amt - amt) > .01) {
+      if (s.bet.length) { const back = s.bet, home = vec(lay.stack[who], .3); s.bet = []; SFX.sweep(); back.forEach((m, i) => fly(m, home, {d: .32, delay: i * .008, h: .3, end: () => drop(m)})); }
+      s.amt = amt; const rem = STACK - amt;
+      if (amt) {
+        setStack(who, rem); const pl = piles(amt, ...lay.bet[who], true); betL[who].p.set(pl.right + .12, .1, lay.bet[who][1]);
+        pl.forEach((c, i) => { const m = grab(c.d); s.bet.push(m); if (quick) { m.position.copy(c.p); return; } m.position.copy(vec(lay.stack[who], .5 + i * .02)); m.visible = false;
+          fly(m, c.p, {d: .36, delay: .1 + i * .032, h: 1.15, ry: m.rotation.y + 2.5, go: () => { m.visible = true; }, end: () => { m.position.copy(c.p); SFX.chip(.8); }}); });
+      } else run(.34, () => {}, {end: () => { if (!S[who].amt) setStack(who, STACK); }});
+      plateAmt(who, rem);
+    }
+    if (b && b.amt == null) { betL[who].p.set(lay.bet[who][0] - .55, .1, lay.bet[who][1]); if ((betL[who].cur || {}).word !== 'Check' || !betL[who].e.classList.contains('on')) { if (!quick) { SFX.knock(); thump(who); } say(who, b); } }
+    else if (!b || !betL[who].cur || betL[who].cur.amt !== b.amt || betL[who].cur.word !== b.word || !betL[who].e.classList.contains('on')) say(who, b);
+  }
+  const thump = who => hole.filter(h => h.who === who).forEach((h, i) => run(.28, k => { h.m.position.y = h.at.y + Math.abs(Math.sin(k * Math.PI * 2)) * .09 * (1 - k); }, {delay: i * .01, e: x => x}));
+  function setAct(sc) { act = sc.ipAct ? 'ip' : sc.oopAct ? 'oop' : null; ['ip', 'oop'].forEach(w => plate[w].e.classList.toggle('act', act === w)); if (act) glow.position.set(lay.hx, .012, (act === 'ip' ? -1 : 1) * lay.hz); }
+  function goTo(sc, quick) { cur = sc; setBet('oop', sc.oop, quick); setBet('ip', sc.ip, quick); setAct(sc); }
+
+  function snap() { // re-place everything after a resize that changed the table shape
+    tw = tw.filter(t => !t.dead); flop.forEach((m, i) => { if (m._t) m._t.dead = true; m._t = null; m.position.copy(flopAt(i)); m.rotation.set(-Math.PI / 2, 0, 0); });
+    hole.forEach(h => { h.at = holeAt(h.who, h.i); if (h.m._t) h.m._t.dead = true; h.m._t = null; h.m.position.copy(h.at); h.m.rotation.set(-Math.PI / 2, Math.PI, h.yaw); });
+    ['ip', 'oop'].forEach(w => { S[w].bet.forEach(drop); S[w].bet = []; S[w].amt = 0; setStack(w, STACK); plateAmt(w, STACK); betL[w].cur = null; });
+    dropPot(true); if (deck) deck.position.set(lay.deck[0], 0, lay.deck[1]); if (cur) goTo(cur, true);
+  }
+  function dropPot(quick) {
+    S.pot.forEach(drop); const pl = piles(POT, lay.pot[0], lay.pot[1], true);
+    S.pot = pl.map((c, i) => { const m = grab(c.d); if (quick) { m.position.copy(c.p); return m; } m.visible = false; const w = i % 2 ? 'ip' : 'oop'; m.position.copy(vec(lay.stack[w], .4)); fly(m, c.p, {d: .38, delay: .18 + i * .025, h: 1, go: () => { m.visible = true; }, end: () => SFX.chip(.45)}); return m; });
+  }
+
+  function deal(cards, sc, won) {
+    const old = [...flop, ...hole.map(h => h.m)], first = !old.length; const t0 = first ? .1 : .3;
+    old.forEach((m, i) => fly(m, new T.Vector3(lay.deck[0] + 1.5, .5, lay.deck[1] - 1), {d: .3, delay: i * .012, h: .5, on: k => { m.rotation.y = Math.PI * k; }, end: () => scene.remove(m)}));
+    if (!first) { // chips go to whoever "won" the hand
+      const home = vec(lay.stack[won ? 'oop' : 'ip'], .2), all = [...S.pot, ...S.ip.bet, ...S.oop.bet]; S.pot = []; S.ip.bet = []; S.oop.bet = [];
+      SFX.sweep(); all.forEach((m, i) => fly(m, home, {d: .34, delay: i * .006, h: .25, end: () => drop(m)}));
+    }
+    ['ip', 'oop'].forEach(w => { S[w].amt = 0; setStack(w, STACK); plateAmt(w, STACK); say(w, null); betL[w].cur = null; });
+    const from = vec(lay.deck, .35);
+    hole = []; for (let i = 0; i < 4; i++) ['ip', 'oop'].forEach((who, j) => { const m = mkCard(null, .62), at = holeAt(who, i), yaw = (i - 1.5) * -.07; hole.push({m, who, i, at, yaw}); m.position.copy(from); m.visible = false; fly(m, at, {d: .3, delay: t0 + (i * 2 + j) * .035, h: .5, go: () => { m.visible = true; if (!j) SFX.slide(); }, on: k => { m.rotation.z = yaw + (1 - k) * 4; }}); });
+    flop = cards.map((c, i) => { const m = mkCard(c, 1); m.position.copy(from); m.visible = false;
+      fly(m, flopAt(i), {d: .46, delay: t0 + .26 + i * .13, h: 1.5, e: E3, go: () => { m.visible = true; SFX.slide(); }, on: k => { m.rotation.y = Math.PI * (1 - clamp((k - .35) / .6, 0, 1)); m.rotation.z = (1 - k) * 1.6; }, end: () => { m.rotation.set(-Math.PI / 2, 0, 0); SFX.flip(); }}); return m; });
+    dropPot(); goTo(sc);
+  }
+
+  const hop = (h, d) => flop.forEach((m, i) => { if (m._t) return; run(.42, k => { if (m._t) return; m.position.y = .03 + Math.sin(k * Math.PI) * h; m.rotation.x = -Math.PI / 2 + Math.sin(k * Math.PI) * .22; }, {delay: i * d, e: x => x}); });
+  function feedback(ok, streak) {
+    heat = streak; const c = ok ? '#2bdc6b' : '#ff2d38'; led.set(c); hold = .55; pulse.color.set(c); run(.7, k => { pulse.intensity = (1 - k) * (ok ? 1.5 : 2.2); }, {e: x => x});
+    if (ok) { SFX.good(streak); hop(.45, .05); if (!RM) { punch = 1; waveM.color.set(c); run(.6, k => { const s = 1 + k * 5.5; wave.scale.set(s * 1.25, s, 1); waveM.opacity = (1 - k) * .75; }); } burst(Math.min(16 + streak * 4, 60), streak >= 10 ? DECK4 : ['#ffffff', '#2bdc6b', '#ffffff'], [0, .3, 0, 3.4, .8], 2.6, 6); }
+    else { SFX.bad(); if (!RM) { shake = 1; run(.5, k => { key.intensity = 3.6 - Math.sin(k * Math.PI) * 1.7; }, {e: x => x, end: () => { key.intensity = 3.6; }}); flop.forEach(m => { if (!m._t) run(.4, k => { if (!m._t) m.rotation.z = Math.sin(k * 22) * .07 * (1 - k); }, {e: x => x, end: () => { if (!m._t) m.rotation.z = 0; }}); }); } }
+  }
+  const perfect = () => { SFX.perfect(); burst(90, DECK4, [0, .3, .2, 4, 1], 3.6, 8.5); hop(.9, .09); };
+  const levelUp = () => { SFX.level(); burst(200, DECK4, [0, 6.5, 0, L * 1.8, W * 1.6], 1.2, 1.2); led.set('#fff'); hold = 1.6; };
+
+  function setFelt(i) {
+    const f = FELTS[i] || FELTS[0]; feltM.color.set(f.felt); lineM.color.set(f.ink);
+    if (decT) decT.dispose(); decT = tex(1120, 160, (g, w, h) => { g.fillStyle = f.ink; g.font = '800 104px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const s = '3-BET POT', gap = 14, ws = [...s].map(x => g.measureText(x).width + gap); let x = w / 2 - ws.reduce((a, b) => a + b, 0) / 2; [...s].forEach((ch, j) => { g.fillText(ch, x + ws[j] / 2, h / 2 + 6); x += ws[j]; }); }); decM.map = decT; decM.needsUpdate = true;
+    if (backM.map) backM.map.dispose(); const lt = f.back === '#f2f2f2';
+    backM.map = tex(256, 358, (g, w, h) => { g.fillStyle = lt ? '#111' : '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = f.back; g.fillRect(14, 14, w - 28, h - 28); g.save(); g.beginPath(); g.rect(24, 24, w - 48, h - 48); g.clip(); g.strokeStyle = lt ? 'rgba(0,0,0,.35)' : 'rgba(255,255,255,.3)'; g.lineWidth = 3; for (let k = -h; k < w + h; k += 38) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + h, h); g.moveTo(k, 0); g.lineTo(k - h, h); g.stroke(); } g.restore(); }); backM.needsUpdate = true;
+  }
+  function mkDeck() { deck = new T.Group(); const b = new T.Mesh(new T.BoxGeometry(CW * .62, .3, CH * .62), std({color: 0xf0f0f0, roughness: .7})); b.position.y = .15; b.castShadow = true; const t = new T.Mesh(cardG, backM); t.scale.setScalar(.62); t.rotation.x = -Math.PI / 2; t.position.y = .306; deck.add(b, t); deck.rotation.y = -.25; scene.add(deck); }
+
+  // ---- frame
+  const put = (l, ax, ay) => { v3.copy(l.p).project(cam); let x = (v3.x + 1) / 2 * vw - l.w * ax, y = (1 - v3.y) / 2 * vh - l.h * ay; x = clamp(x, 6, vw - l.w - 6); y = clamp(y, 4, vh - l.h - 4); l.e.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`; };
+  function step(dt) {
+    time += dt;
+    for (let i = 0; i < tw.length; i++) { const t = tw[i]; if (t.dead) continue; const was = t.t; t.t += dt; if (t.t < 0) continue; if (was <= 0 && !t.st) { t.st = 1; if (t.go) t.go(); } const k = clamp(t.t / t.d, 0, 1); t.f(t.e(k)); if (k >= 1) { t.dead = true; if (t.end) t.end(); } }
+    tw = tw.filter(t => !t.dead);
+    let live = false;
+    for (let i = 0; i < N; i++) { const b = bits[i]; if (b.l <= 0) continue; live = true; b.l -= dt; b.v.y -= 15 * dt; b.v.multiplyScalar(1 - .9 * dt); b.p.addScaledVector(b.v, dt); if (b.p.y < .03) { b.p.y = .03; b.v.set(b.v.x * .5, Math.abs(b.v.y) * .25, b.v.z * .5); } b.r.addScaledVector(b.w, dt); o3.position.copy(b.p); o3.rotation.set(b.r.x, b.r.y, b.r.z); o3.scale.setScalar(b.l > 0 ? Math.min(1, b.l * 2.5) : 0); o3.updateMatrix(); inst.setMatrixAt(i, b.l > 0 ? o3.matrix : zero); }
+    if (live) inst.instanceMatrix.needsUpdate = true;
+    hold -= dt; if (hold <= 0) { if (heat >= 10) ledTo.set(DECK4[Math.floor(time * 2.2) % 4]); else ledTo.setScalar(heat >= 6 ? 1 : heat >= 3 ? .8 : .42); led.lerp(ledTo, 1 - Math.exp(-dt * 6)); }
+    ledM.color.copy(led); haloM.color.copy(led); haloM.opacity = .07 + (hold > 0 ? .16 : 0) + Math.min(heat, 10) * .009;
+    const gt = act ? .2 + (RM ? 0 : Math.sin(time * 4) * .07) : 0; glowM.opacity += (gt - glowM.opacity) * (1 - Math.exp(-dt * 9));
+    punch *= Math.exp(-dt * 7); shake *= Math.exp(-dt * 8); cx += (mx - cx) * (1 - Math.exp(-dt * 4)); cy += (my - cy) * (1 - Math.exp(-dt * 4));
+    const sw = RM ? 0 : 1;
+    cam.position.set(camP.x + (Math.sin(time * .32) * .16 + cx * .75) * sw + (Math.random() - .5) * shake * .5, camP.y + (Math.sin(time * .23) * .1 - cy * .35) * sw + (Math.random() - .5) * shake * .3, camP.z);
+    cam.lookAt(camT); const nf = fov - punch * .9; if (Math.abs(cam.fov - nf) > .001) { cam.fov = nf; cam.updateProjectionMatrix(); } cam.updateMatrixWorld();
+    put(plate.ip, .5, .5); put(plate.oop, .5, .5); put(betL.ip, 0, .5); put(betL.oop, 0, .5); put(potL, .5, .5);
+  }
+  const render = () => R.render(scene, cam);
+  let slow = 0, last = 0, vis = true, raf = 0, dead = false;
+  const loop = t => { if (dead) return; raf = requestAnimationFrame(loop); if (api.paused || !vis) { last = 0; return; } const dt = last ? Math.min((t - last) / 1000, .05) : .016; slow = clamp(slow + (dt > .03 ? 1 : -1), 0, 50); if (slow === 50 && cap > 1) { slow = 0; cap = cap > 1.4 ? 1.4 : 1; key.shadow.mapSize.set(1024, 1024); if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; } fit(); } last = t; step(dt); render(); };
+  const ro = new ResizeObserver(() => { fit(); if (!api.paused) { step(0); render(); } }), io = new IntersectionObserver(e => { vis = e[0].isIntersecting; });
+  const pm = e => { const r = host.getBoundingClientRect(); mx = clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1); my = clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1); }, pl = () => { mx = my = 0; };
+  host.addEventListener('pointermove', pm); host.addEventListener('pointerleave', pl);
+  const api = {deal, goTo, feedback, perfect, levelUp, setFelt, step, render, paused: false, setHeat: h => { heat = h; },
+    destroy() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); host.removeEventListener('pointermove', pm); host.removeEventListener('pointerleave', pl); ov.innerHTML = ''; R.dispose(); }};
+  setFelt(0); mkDeck(); fit(); deck.position.set(lay.deck[0], 0, lay.deck[1]); ro.observe(host); io.observe(host); raf = requestAnimationFrame(loop);
+  return api;
+}
+
+const {useState, useEffect, useRef, useCallback} = React;
+const html = htm.bind(React.createElement);
+const STACK = 89;
+
 function scene(f, key, d) {
-  const B = POT * (two(f) ? d.small : f.cs) / 100;
-  const bw = two(f) ? 'Bet ' + d.small + '%' : 'Bet';
-  const R = B + rsFrac(f) * (POT + 2 * B);
-  const S = f.ss ? POT * pct(f.ss) / 100 : 0;
-  const X = f.ss ? S + pct(f.xs) / 100 * (POT + 2 * S) : 0;
-  const bet = (amt, word) => ({amt, word});
-  const cl = two(f) ? 'OOP c-bets ' + csFull(f) + ' (' + d.small + '% shown)' : 'OOP c-bets ' + csFull(f);
+  const B = POT * (two(f) ? d.small : f.cs) / 100, S = f.ss ? POT * pct(f.ss) / 100 : 0;
+  const bet = (amt, word) => amt >= STACK ? {amt: STACK, word: 'All-in'} : {amt, word};
+  const cb = bet(B, two(f) ? 'Bet ' + d.small + '%' : 'Bet'), st = bet(S, 'Bet'), x = {word: 'Check'};
   switch (key) {
-    case 'cs': return {oopAct: true, line: 'OOP is first to act on the flop'};
-    case 'cf': return {oop: bet(B, bw), line: cl};
-    case 'rs': return {oop: bet(B, bw), ipAct: true, line: 'IP faces the c-bet'};
-    case 'rf': return {oop: bet(B, bw), ip: bet(R, 'Raise to'), line: 'IP raises ' + f.rs + ' vs the c-bet'};
-    case 'ss': return {oop: {word: 'Check'}, ipAct: true, line: 'OOP checks'};
-    case 'sf': return {oop: {word: 'Check'}, ip: bet(S, 'Bet'), line: 'IP stabs ' + f.ss + ' pot'};
-    case 'xs': return {oop: {word: 'Check'}, ip: bet(S, 'Bet'), oopAct: true, line: 'OOP faces the stab'};
-    case 'xf': return {oop: bet(X, 'Raise to'), ip: bet(S, 'Bet'), line: 'OOP check-raises ' + f.xs};
+    case 'cs': return {oopAct: true, line: 'You are first to act on the flop'};
+    case 'cf': return {oop: cb, line: two(f) ? 'You c-bet ' + csFull(f) + ' (' + d.small + '% shown)' : 'You c-bet ' + csFull(f)};
+    case 'rs': return {oop: cb, ipAct: true, line: 'IP faces the c-bet'};
+    case 'rf': return {oop: cb, ip: bet(B + rsFrac(f) * (POT + 2 * B), 'Raise to'), line: 'IP raises ' + f.rs + ' vs the c-bet'};
+    case 'ss': return {oop: x, ipAct: true, line: 'Rewind: this time you check'};
+    case 'sf': return {oop: x, ip: st, line: 'IP stabs ' + f.ss + ' pot'};
+    case 'xs': return {oop: x, ip: st, oopAct: true, line: 'You face the stab'};
+    case 'xf': return {oop: bet(S + pct(f.xs) / 100 * (POT + 2 * S), 'Raise to'), ip: st, line: 'You check-raise ' + f.xs};
   }
 }
-// when the last step of a flop is the raise size (no raise frequency, no stab), show the raise
-function doneScene(f, st) { const k = st[st.length - 1].k; return k === 'rs' ? 'rf' : k; }
-
+const doneScene = st => { const k = st[st.length - 1].k; return k === 'rs' ? 'rf' : k; };
 function deal(f, d) {
-  const ranks = f.n.slice(0, 3).split('');
-  const su = ['s','h','d','c'].sort(() => Math.random() - .5);
-  const pat = d.suits(f.n);
-  return ranks.map((r, i) => ({r, s: su[pat[i]]}));
+  const su = ['s','h','d','c'].sort(() => Math.random() - .5), pat = d.suits(f.n);
+  return f.n.slice(0, 3).split('').map((r, i) => ({r, s: su[pat[i]]}));
 }
+const isTyping = e => /SELECT|INPUT|TEXTAREA/.test(e.target.tagName);
+
+
 const SYM = {s:'♠', h:'♥', d:'♦', c:'♣'};
 
 function Card({c}) {
@@ -251,7 +606,7 @@ function Table({f, d, board, key_, res}) {
   return html`<div>
     <div className="table">
       <div className="felt"></div>
-      <div className=${'seat top' + (sc.ipAct ? ' act' : '')}><div className="dealer">D</div><strong>BTN · IP</strong><span>Caller · 89 bb</span>${sc.ipAct && html`<div className="toact">▼ to act</div>`}</div>
+      <div className=${'seat top' + (sc.ipAct ? ' act' : '')}><div className="dealer">D</div><strong>BTN · IP</strong><span>Caller</span>${sc.ipAct && html`<div className="toact">▼ to act</div>`}</div>
       <${Bet} b=${sc.ip} pos="top" />
       <div className="center">
         <span className="tag">3-BET POT</span>
@@ -259,7 +614,7 @@ function Table({f, d, board, key_, res}) {
         <div className="pot">Pot ${POT} bb</div>
       </div>
       <${Bet} b=${sc.oop} pos="bot" />
-      <div className=${'seat bot' + (sc.oopAct ? ' act' : '')}><strong>BB · OOP (you)</strong><span>3-bettor · 89 bb</span>${sc.oopAct && html`<div className="toact">▲ to act</div>`}</div>
+      <div className=${'seat bot' + (sc.oopAct ? ' act' : '')}><strong>BB · OOP (you)</strong><span>3-bettor</span>${sc.oopAct && html`<div className="toact">▲ to act</div>`}</div>
       ${res && html`<div className=${'res' + (res.ok ? '' : ' bad')} key=${res.k} aria-live="polite">
         <b>${res.ok ? '✓ Right' : '✗ Wrong'}</b>
         <span className="rq">${res.q}</span>
@@ -272,84 +627,223 @@ function Table({f, d, board, key_, res}) {
   </div>`;
 }
 
-function Quiz({d, forced, clearForced}) {
-  const CATS = ['All textures', ...d.cats.map(c => c.name)];
-  const [cat, setCat] = useState(0);
-  const pick = c => { const pool = c ? d.flops.filter(f => f.ci === c - 1) : d.flops; return pool[Math.floor(Math.random() * pool.length)]; };
-  const [f, setF] = useState(() => pick(0));
-  const [board, setBoard] = useState(() => deal(f, d));
-  const [ans, setAns] = useState({});
-  const [last, setLast] = useState(null);
-  const [score, setScore] = useState({r: 0, t: 0});
 
-  const load = nf => { setF(nf); setBoard(deal(nf, d)); setAns({}); setLast(null); };
-  const next = useCallback(() => load(pick(cat)), [cat]);
-  useEffect(() => { if (forced) { load(forced); clearForced(); } }, [forced]);
+// ---------- progress ----------
+const LV = [['PLO5', 1000], ['PLO10', 1500], ['PLO25', 2200], ['PLO50', 3000], ['PLO100', 4000], ['PLO200', 5500], ['PLO400', 7500], ['PLO600', 10000], ['PLO1K', 13000], ['PLO2K', 17000], ['PLO5K', 22000], ['PLO10K', 28000], ['PLO20K', 35000], ['PLO40K', 45000], ['Nosebleeds', 0]];
+const levelOf = xp => { let i = 0, r = xp; while (i < LV.length - 1 && r >= LV[i][1]) { r -= LV[i][1]; i++; } return {i, n: i + 1, name: LV[i][0], into: r, need: LV[i][1], top: i === LV.length - 1}; };
+const MULT = [[10, 3], [6, 2], [3, 1.5], [0, 1]];
+const multOf = s => MULT.find(m => s >= m[0])[1];
+const GOAL = 20;
+const today = (o = 0) => { const d = new Date(); d.setDate(d.getDate() + o); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const dayStreak = days => { let n = days[today()] ? 1 : 0, o = -1; while (days[today(o)]) { n++; o--; } return n; };
+const fid = f => f.id[0] + ':' + f.n;
+const starsOf = (r, t) => r === t ? 3 : r / t >= .75 ? 2 : r / t >= .5 ? 1 : 0;
 
-  const st = steps(f, d);
-  const cur = st.findIndex(s => !(s.k in ans));
-  const done = cur === -1;
-  const sceneKey = done ? doneScene(f, st) : st[cur].k;
-  const s = done ? null : st[cur];
-  const res = last && (() => { const q = st.find(x => x.k === last); return q && {k: q.k, q: q.q, a: q.a, x: q.x, pick: ans[q.k], ok: ans[q.k] === q.a}; })();
+const BLANK = () => ({v: 1, gen: 0, xp: 0, st: 0, best: 0, ans: {}, flops: {}, days: {}});
+const KEY = 'plo3bp.progress', SKEY = 'plo3bp.settings';
+const read = (k, d) => { try { return {...d, ...JSON.parse(localStorage.getItem(k) || '{}')}; } catch (e) { return d; } };
+const srt = o => Object.fromEntries(Object.keys(o).sort().map(k => [k, o[k]]));
+const canon = p => JSON.stringify({v: 1, gen: p.gen, xp: p.xp, st: p.st, best: p.best, ans: srt(p.ans), flops: srt(p.flops), days: srt(p.days)});
+function mergeP(a, b) {
+  if (!b || typeof b.xp !== 'number') return a;
+  if ((a.gen || 0) !== (b.gen || 0)) return (a.gen || 0) > (b.gen || 0) ? a : {...BLANK(), ...b};
+  const m = {...a, xp: Math.max(a.xp, b.xp), st: b.xp > a.xp ? b.st : a.st, best: Math.max(a.best, b.best), ans: {...a.ans}, flops: {...a.flops}, days: {...a.days}};
+  for (const k in b.ans || {}) if (!m.ans[k] || b.ans[k][1] > m.ans[k][1]) m.ans[k] = b.ans[k];
+  for (const k in b.flops || {}) { const x = m.flops[k], y = b.flops[k]; m.flops[k] = !x ? y : [Math.max(x[0], y[0]), Math.max(x[1], y[1]), ...(y[4] > x[4] ? y : x).slice(2)]; }
+  for (const k in b.days || {}) m.days[k] = Math.max(m.days[k] || 0, b.days[k]);
+  return m;
+}
+const store = {
+  p: read(KEY, BLANK()), subs: new Set(), ref: null, ready: false, sent: '', busy: false, timer: 0, where: 'this browser',
+  set(fn) { this.p = fn(this.p); try { localStorage.setItem(KEY, canon(this.p)); } catch (e) {} this.subs.forEach(f => f()); this.queue(); },
+  queue(ms = 2500) { if (!this.ref || !this.ready) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.push(), ms); },
+  async push() {
+    if (!this.ref || !this.ready || this.busy) return; const s = canon(this.p); if (s === this.sent) return;
+    this.busy = true; try { await this.ref.set({json: s}); this.sent = s; } catch (e) {} this.busy = false; if (canon(this.p) !== s) this.queue();
+  },
+  async cloud() { // inside Claude, progress also follows the account to other devices
+    try {
+      if (!window.claude || !claude.use) return;
+      const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); if (!db || !user) return;
+      const id = await user.id(); if (!id) return;
+      this.ref = db.doc('data/users/' + id + '/progress');
+      this.ref.onSnapshot(s => {
+        if (s.exists) { try { const j = s.data().json, m = mergeP(this.p, JSON.parse(j)); if (!s.metadata || !s.metadata.fromCache) this.sent = j; if (canon(m) !== canon(this.p)) { this.p = m; try { localStorage.setItem(KEY, canon(m)); } catch (e) {} } } catch (e) {} }
+        if (!s.metadata || !s.metadata.fromCache) { this.ready = true; this.where = 'your Claude account'; if (this.p.xp && canon(this.p) !== this.sent) this.queue(400); }
+        this.subs.forEach(f => f());
+      }, () => {});
+    } catch (e) {}
+  }
+};
+addEventListener('visibilitychange', () => { if (document.hidden) store.push(); });
+const useP = () => { const [, r] = useState(0); useEffect(() => { const f = () => r(n => n + 1); store.subs.add(f); return () => store.subs.delete(f); }, []); return store.p; };
+const conf = {v: read(SKEY, {snd: true, flat: false, felt: 0}), set(o) { this.v = {...this.v, ...o}; try { localStorage.setItem(SKEY, JSON.stringify(this.v)); } catch (e) {} }};
+SFX.set(conf.v.snd);
 
-  const choose = (s, o) => {
-    if (s.k in ans) return;
-    setAns(a => ({...a, [s.k]: o}));
-    setLast(s.k);
-    setScore(sc => ({r: sc.r + (o === s.a ? 1 : 0), t: sc.t + 1}));
+const loadThree = () => window.THREE ? Promise.resolve() : ['https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js', 'https://unpkg.com/three@0.159.0/build/three.min.js'].reduce((p, src) => p.catch(() => new Promise((ok, no) => { const s = document.createElement('script'), t = setTimeout(no, 15000); s.src = src; s.onload = () => { clearTimeout(t); window.THREE ? ok() : no(); }; s.onerror = no; document.head.appendChild(s); })), Promise.reject());
+
+// ---------- small pieces ----------
+const Star = ({on, i}) => html`<svg className=${'star' + (on ? ' on' : '')} style=${{animationDelay: i * .16 + 's'}} viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.1L12 17.9l-6.3 3.5L7 14.3l-5.2-5 7.1-.9z"/></svg>`;
+const Badge = ({n, big}) => html`<svg className=${'badge' + (big ? ' big' : '')} viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#fff"/>${[0,1,2,3,4,5,6,7].map(i => html`<rect key=${i} x="43" y="2" width="14" height="13" fill=${['#121212','#d4141c','#1559d6','#138a36'][i % 4]} transform=${'rotate(' + i * 45 + ' 50 50)'} />`)}<circle cx="50" cy="50" r="33" fill="#111"/><text x="50" y="62" textAnchor="middle" fontSize="36" fontWeight="800" fill="#fff">${n}</text></svg>`;
+function Count({v}) { // number that rolls to its new value
+  const [s, setS] = useState(v), from = useRef(v);
+  useEffect(() => { if (RM || from.current === v) { from.current = v; setS(v); return; } const a = from.current, t0 = performance.now(); let r; const f = t => { const k = Math.min(1, (t - t0) / 700); const x = Math.round(a + (v - a) * (1 - Math.pow(1 - k, 3))); from.current = x; setS(x); if (k < 1) r = requestAnimationFrame(f); }; r = requestAnimationFrame(f); return () => cancelAnimationFrame(r); }, [v]);
+  return s.toLocaleString('en-US');
+}
+const Ico = ({d}) => html`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d=${d}/></svg>`;
+const I_ON = 'M4 9.5v5h3.5L12 19V5L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11', I_OFF = 'M4 9.5v5h3.5L12 19V5L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5', I_3D = 'M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9';
+
+// ---------- game ----------
+const poolOf = (d, cat, P) => {
+  const seen = f => P.flops[fid(f)];
+  if (cat === 'weak') return d.flops.filter(f => seen(f) && seen(f)[2] < seen(f)[3]);
+  if (cat === 'new') return d.flops.filter(f => !seen(f));
+  return cat === 'all' ? d.flops : d.flops.filter(f => f.ci === +cat);
+};
+const recent = [];
+const draw = (d, cat) => { let p = poolOf(d, cat, store.p); if (!p.length) p = d.flops; const q = p.filter(f => !recent.includes(f.id)); const s = q.length ? q : p; const f = s[Math.floor(Math.random() * s.length)]; recent.push(f.id); if (recent.length > 12) recent.shift(); return f; };
+const newHand = (f, n) => ({n, f, board: deal(f, DS[f.id[0]]), ans: {}, last: null, xp: 0});
+
+function Game({ds, forced, sess, setSess}) {
+  const P = useP(), d = DS[ds], lv = levelOf(P.xp);
+  const [cat, setCat] = useState('all');
+  const [H, setH] = useState(() => newHand(draw(d, 'all'), 1));
+  const [ready, setReady] = useState(false), [flat, setFlat] = useState(conf.v.flat), [snd, setSnd] = useState(conf.v.snd), [side, setSide] = useState(true), [up, setUp] = useState(null);
+  const host = useRef(), cv = useRef(), ov = useRef(), stage = useRef(), root = useRef(), bar = useRef(), seen = useRef(0), asked = useRef(0), won = useRef(true);
+  const {f, board, ans, last} = H, fd = DS[f.id[0]], st = steps(f, fd), cur = st.findIndex(s => !(s.k in ans)), done = cur < 0, s = done ? null : st[cur];
+  const sceneKey = done ? doneScene(st) : s.k, sc = scene(f, sceneKey, fd), right = st.filter(x => ans[x.k] === x.a).length;
+
+  const load = f => { won.current = !done || right / st.length >= .5; setH(h => newHand(f, h.n + 1)); };
+  const next = () => load(draw(d, cat));
+  const first = useRef(true);
+  useEffect(() => { if (first.current) { first.current = false; return; } setCat('all'); load(draw(DS[ds], 'all')); }, [ds]);
+  useEffect(() => { if (forced) load(forced.f); }, [forced]);
+
+  // 3D table: load once, fall back to the flat table if it can't run
+  useEffect(() => {
+    if (flat) return; let off = false;
+    Promise.all([loadThree(), Promise.race([document.fonts ? document.fonts.load('800 100px Inter', 'AKQ3') : 0, new Promise(r => setTimeout(r, 2000))])]).then(() => {
+      if (off) return; stage.current = makeStage(host.current, cv.current, ov.current, {room: w => setSide(w >= 176)});
+      stage.current.setFelt(Math.min(conf.v.felt, FELTS.length - 1)); stage.current.setHeat(store.p.st); window.__stage = stage.current; seen.current = 0; setReady(true);
+    }).catch(() => { if (!off) setFlat(true); });
+    return () => { off = true; setReady(false); if (stage.current) { stage.current.destroy(); stage.current = null; } };
+  }, [flat]);
+  useEffect(() => {
+    if (!ready || !stage.current) return;
+    if (seen.current !== H.n) { seen.current = H.n; stage.current.deal(board, sc, won.current); } else stage.current.goTo(sc);
+  }, [ready, H.n, sceneKey]);
+  useEffect(() => { asked.current = performance.now(); }, [H.n, sceneKey]);
+  useEffect(() => { const h = () => { if (stage.current) stage.current.setFelt(conf.v.felt); }; addEventListener('felt', h); return () => removeEventListener('felt', h); }, []);
+  useEffect(() => { if (!up) return; const t = setTimeout(() => setUp(null), 3800); return () => clearTimeout(t); }, [up]);
+
+  const floatXP = (txt, cls) => {
+    if (RM || !root.current || !host.current || !bar.current) return;
+    const r = root.current.getBoundingClientRect(), a = host.current.getBoundingClientRect(), b = bar.current.getBoundingClientRect(), e = document.createElement('div');
+    e.className = 'fly ' + cls; e.textContent = txt; root.current.appendChild(e);
+    const fl = parseFloat(host.current.style.getPropertyValue('--fl')) || 0, mid = fl > 176 ? fl - 93 : a.width / 2, x0 = a.left - r.left + Math.max(8, mid - e.offsetWidth / 2), y0 = a.top - r.top + a.height * .19, x1 = b.left - r.left + b.width / 2 - e.offsetWidth / 2, y1 = b.top - r.top - 10, m = (x, y, s) => `translate(${x}px,${y}px) scale(${s})`;
+    e.animate([{transform: m(x0, y0 + 20, .4), opacity: 0}, {transform: m(x0, y0, 1.15), opacity: 1, offset: .18}, {transform: m(x0, y0 - 6, 1), opacity: 1, offset: .5}, {transform: m(x1, y1, .45), opacity: .2}], {duration: 1150, easing: 'cubic-bezier(.4,0,.3,1)'}).onfinish = () => e.remove();
+  };
+
+  const choose = o => {
+    if (done || s.k in ans) return;
+    const ok = o === s.a, freq = !!s.h, off = Math.abs(s.o.indexOf(o) - s.o.indexOf(s.a)), near1 = !ok && freq && off === 1;
+    const streak = ok ? store.p.st + 1 : 0, mult = multOf(streak), quick = ok && performance.now() - asked.current < 5000;
+    let gain = ok ? Math.round((freq ? 150 : 100) * mult) + (quick ? 25 : 0) : near1 ? 25 : 0;
+    const A = {...ans, [s.k]: o}, end = st.every(x => x.k in A), r = st.filter(x => A[x.k] === x.a).length, perfect = end && r === st.length, stars = starsOf(r, st.length);
+    const bonus = perfect ? 250 : 0, before = levelOf(store.p.xp).i;
+    setH(h => ({...h, ans: A, last: {k: s.k, q: s.q, a: s.a, x: s.x, pick: o, ok, near1, gain, quick, mult}, xp: h.xp + gain + bonus, stars, perfect}));
+    setSess(z => ({r: z.r + ok, t: z.t + 1, f: z.f + end}));
+    store.set(p => {
+      const q = {...p, xp: p.xp + gain + bonus, st: streak, best: Math.max(p.best, streak), ans: {...p.ans, [s.k]: [((p.ans[s.k] || [])[0] || 0) + ok, ((p.ans[s.k] || [])[1] || 0) + 1]}};
+      if (end) { const id = fid(f), x = p.flops[id] || [0, 0]; q.flops = {...p.flops, [id]: [Math.max(x[0], stars), x[1] + 1, r, st.length, Math.floor(Date.now() / 1000)]}; q.days = {...p.days, [today()]: (p.days[today()] || 0) + 1}; }
+      return q;
+    });
+    const g = stage.current; if (g) g.feedback(ok, streak); else ok ? SFX.good(streak) : SFX.bad();
+    if (gain) floatXP('+' + gain + ' XP', ok ? 'ok' : 'near');
+    if (end) { for (let i = 0; i < stars; i++) setTimeout(() => SFX.star(i), 260 + i * 160); if (perfect) setTimeout(() => { if (stage.current) stage.current.perfect(); else SFX.perfect(); floatXP('+250 perfect flop', 'ok'); }, 620); }
+    const af = levelOf(store.p.xp).i;
+    if (af > before) setTimeout(() => { setUp({n: af + 1, name: LV[af][0], felt: FELTS.find(x => x.lv === af + 1)}); if (stage.current) stage.current.levelUp(); else SFX.level(); }, perfect ? 1500 : 700);
   };
 
   useEffect(() => {
     const h = e => {
-      if (e.target.tagName === 'SELECT') return;
-      if (!done && /^[1-5]$/.test(e.key)) { const o = s.o[+e.key - 1]; if (o) choose(s, o); }
-      else if (done && (e.key === 'Enter' || e.key === 'n')) next();
+      if (isTyping(e) || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (up && (e.key === 'Enter' || e.key === 'Escape')) setUp(null);
+      if (!done && /^[1-5]$/.test(e.key)) { const o = s.o[+e.key - 1]; if (o) choose(o); }
+      else if (done && (e.key === 'Enter' || e.key === 'n')) { if (e.key === 'Enter' && e.target.closest && e.target.closest('button')) return; next(); }
+      else if (e.key === 'm') mute();
     };
     addEventListener('keydown', h); return () => removeEventListener('keydown', h);
   });
+  const mute = () => { conf.set({snd: !snd}); SFX.set(!snd); setSnd(!snd); };
+  const flip = () => { conf.set({flat: !flat}); setFlat(!flat); };
 
-  const right = st.filter(x => ans[x.k] === x.a).length;
+  const mult = multOf(P.st), nx = MULT.slice().reverse().find(m => m[0] > P.st), wk = poolOf(d, 'weak', P).length, nw = poolOf(d, 'new', P).length, td = P.days[today()] || 0;
+  const Res = last && html`<div className=${'res' + (last.ok ? '' : ' bad') + (side || flat ? '' : ' strip')} key=${H.n + last.k} aria-live="polite">
+    <b>${last.ok ? '✓ Right' : '✗ Wrong'}</b><span className="rq">${last.q}</span>
+    ${!last.ok && html`<span>You: ${last.pick}${last.near1 ? ' (one off)' : ''}</span>`}
+    <span>Answer: <strong>${last.a}</strong></span><span>Solver: ${last.x}</span>
+    ${last.gain ? html`<span className="gx">+${last.gain} XP${last.ok && last.mult > 1 ? ' · ×' + last.mult : ''}${last.quick ? ' · fast' : ''}</span>` : null}</div>`;
 
-  return html`<section>
-    <div className="bar">
-      <select aria-label="Texture filter" value=${cat} onChange=${e => { const c = +e.target.value; setCat(c); load(pick(c)); }}>
-        ${CATS.map((c, i) => html`<option key=${i} value=${i}>${c}</option>`)}
-      </select>
-      <button className="btn" onClick=${next}>${done ? 'Next flop' : 'Skip'}</button>
-      <span className="score">${score.r} / ${score.t}${score.t ? ' · ' + Math.round(score.r / score.t * 100) + '%' : ''}</span>
+  const Up = up && html`<div className="up" onClick=${() => setUp(null)} role="status"><div className="upc"><div className="spin"><${Badge} n=${up.n} big /></div><h2>Level ${up.n}: ${up.name}</h2><p>${up.felt ? 'New table unlocked: ' + up.felt.n : up.n < LV.length ? 'Next stop ' + LV[up.n][0] : 'Top of the ladder'}</p></div></div>`;
+
+  return html`<section className="game" ref=${root}>
+    <div className="hud">
+      <div className="lvl"><${Badge} n=${lv.n} /><div className="lv2"><div className="lvn"><b>${lv.name}</b><span>${lv.top ? html`<${Count} v=${P.xp} /> XP` : html`<${Count} v=${lv.into} /> / ${lv.need.toLocaleString('en-US')} XP to ${LV[lv.i + 1][0]}`}</span></div>
+        <div className="xp" ref=${bar}><i style=${{width: (lv.top ? 100 : lv.into / lv.need * 100) + '%'}}></i></div></div></div>
+      <div className=${'stat hot' + (P.st >= 10 ? ' h3' : P.st >= 6 ? ' h2' : P.st >= 3 ? ' h1' : '')}><b key=${P.st}>${P.st}</b><span>Streak${mult > 1 ? ' · ×' + mult : html`<u> · ×${nx[1]} at ${nx[0]}</u>`}</span></div>
+      <div className="stat"><b>${sess.t ? Math.round(sess.r / sess.t * 100) + '%' : '–'}</b><span>${sess.r} / ${sess.t}<u> this session</u></span></div>
+      <div className=${'stat' + (td >= GOAL ? ' h2' : '')}><b>${td}<small> / ${GOAL}</small></b><span>${td >= GOAL ? 'Daily goal hit' : 'Flops today'}</span></div>
+      <div className="tools"><button className="ic" onClick=${mute} aria-pressed=${snd} aria-label=${snd ? 'Mute sound' : 'Turn sound on'} title=${snd ? 'Mute (M)' : 'Sound on (M)'}><${Ico} d=${snd ? I_ON : I_OFF} /></button>
+        <button className="ic" onClick=${flip} aria-pressed=${!flat} aria-label=${flat ? 'Use the 3D table' : 'Use the flat table'} title=${flat ? '3D table' : 'Flat table'}><${Ico} d=${I_3D} /></button></div>
     </div>
-    <div className="quiz">
-      <${Table} f=${f} d=${d} board=${board} key_=${sceneKey} res=${res} />
-      <div className="qs">
-        ${!done && html`<div className="q" key=${s.k}>
-          <div className="step">Question ${cur + 1} of ${st.length}${s.h ? ' · ' + s.h : ''}</div>
-          <h3>${s.q}</h3>
-          <div className="opts">${s.o.map((o, i) => html`<button key=${o} className="opt" onClick=${() => choose(s, o)} title=${'Key ' + (i + 1)}>${o}</button>`)}</div>
-          <div className="hint">Keys 1–${s.o.length} answer</div>
-        </div>`}
-        ${done && html`<div className="done">
-          <div className="step">Flop done · ${right} / ${st.length} right</div>
-          <h3>${f.n}</h3>
-          <div className="hint">${f.cat}${f.catNote ? ' · ' + f.catNote : ''}${f.note ? ' · ' + f.note : ''}</div>
-          <table className="sum"><tbody>${st.map(x => html`<tr key=${x.k} className=${ans[x.k] === x.a ? '' : 'miss'}>
-            <td>${ans[x.k] === x.a ? '✓' : '✗'}</td><td>${x.q}</td><td>${ans[x.k] === x.a ? '' : ans[x.k] + ' → '}<b>${x.a}</b></td><td>${x.x}</td></tr>`)}</tbody></table>
-          <div className="hint">OOP re-raise vs IP raise: ${f.rr}${f.rf == null ? ' · no raise frequency in data' : ''}${!f.ss ? ' · no stab / check-raise node (range c-bet)' : ''}</div>
-          <div style=${{marginTop:'12px'}}><button className="btn pri" onClick=${next}>Next flop ⏎</button></div>
-        </div>`}
-      </div>
+
+    ${flat ? html`<div className="stage flat" ref=${host}><${Table} f=${f} d=${fd} board=${board} key_=${sceneKey} res=${null} />${Res}${Up}</div>`
+      : html`<div className="stage" ref=${host}><canvas ref=${cv} role="img" aria-label=${'3-bet pot. Flop ' + board.map(c => c.r + c.s).join(' ') + '. ' + sc.line}></canvas><div className="ov" ref=${ov}></div>${!ready && html`<div className="shuf">Setting up the table…</div>`}${side && Res}${Up}</div>`}
+
+    <div className="dock">
+      ${!flat && !side && (Res || html`<div className="res strip wait">Your result shows here after each answer</div>`)}
+      <div className="dtop"><div className="pips" aria-hidden="true">${st.map((x, i) => html`<i key=${x.k} className=${x.k in ans ? (ans[x.k] === x.a ? 'ok' : 'no') : i === cur ? 'now' : ''}></i>`)}</div><span>${done ? f.cat + (f.catNote ? ' · ' + f.catNote : '') + (f.note ? ' · ' + f.note : '') : sc.line}</span></div>
+      ${!done && html`<div className="ask" key=${H.n + s.k}><h2>${s.q}${s.h ? html`<small>${s.h}</small>` : null}</h2>
+        <div className="opts">${s.o.map((o, i) => html`<button key=${o} className="opt" onClick=${() => choose(o)}><kbd>${i + 1}</kbd>${o}</button>`)}</div></div>`}
+      ${done && html`<div className="fin" key=${'d' + H.n}><div className="fh"><h2>${f.n}</h2><div className="stars" role="img" aria-label=${H.stars + ' of 3 stars'}>${[0,1,2].map(i => html`<${Star} key=${i} i=${i} on=${i < H.stars} />`)}</div><div className="fx"><b>${right} / ${st.length}</b> right · +${H.xp.toLocaleString('en-US')} XP</div><button className="next" onClick=${next}>Next flop <kbd>⏎</kbd></button></div>
+        <div className="recap" style=${{'--n': Math.min(4, st.length)}}>${st.map(x => { const ok = ans[x.k] === x.a; return html`<div key=${x.k} className=${ok ? 'ok' : 'no'}><span>${ok ? '✓' : '✗'} ${x.q}</span><b>${ok ? '' : html`<s>${ans[x.k]}</s> `}${x.a}</b><span>Solver ${x.x}</span></div>`; })}</div>
+        <p className="hint">OOP re-raise vs IP raise: ${f.rr}${f.rf == null ? ' · no raise frequency in data' : ''}${!f.ss ? ' · no stab or check-raise node (range c-bet)' : ''}</p></div>`}
+      <div className="pickr"><label>Deal <select value=${cat} onChange=${e => { const c = e.target.value; setCat(c); load(draw(d, c)); }}>
+        <option value="all">All ${d.label} textures</option><option value="weak" disabled=${!wk}>My misses (${wk})</option><option value="new" disabled=${!nw}>Not played yet (${nw})</option>
+        ${d.cats.map((c, i) => html`<option key=${i} value=${i}>${c.name}</option>`)}</select></label>${!done && html`<button className="skip" onClick=${next}>Skip flop</button>`}</div>
     </div>
   </section>`;
+}
+
+// ---------- progress panel ----------
+const QN = {cs: 'C-bet size', cf: 'C-bet frequency', rs: 'IP raise size', rf: 'IP raise frequency', ss: 'IP stab size', sf: 'IP stab frequency', xs: 'Check-raise size', xf: 'Check-raise frequency'};
+function Progress() {
+  const P = useP(), lv = levelOf(P.xp), [felt, setF] = useState(conf.v.felt), [ask, setAsk] = useState(false), ds = dayStreak(P.days), row = useRef();
+  useEffect(() => { const r = row.current, c = r && r.children[lv.i]; if (c) r.scrollLeft = c.offsetLeft - r.clientWidth / 2 + c.offsetWidth / 2; }, [lv.i]);
+  const played = Object.keys(QN).filter(k => P.ans[k]), worst = played.filter(k => P.ans[k][1] >= 5).sort((a, b) => P.ans[a][0] / P.ans[a][1] - P.ans[b][0] / P.ans[b][1])[0];
+  return html`<section className="prog"><h2>Your progress</h2>
+    <p className="sub">A right size earns 100 XP and a right frequency 150. Streaks multiply that: ×1.5 at 3, ×2 at 6, ×3 at 10. Under 5 seconds adds 25, a perfect flop adds 250. A frequency one option off still earns 25. Saved in ${store.where}.</p>
+    <div className="ladder" ref=${row} tabIndex="0" aria-label="Stake ladder">${LV.map((l, i) => { const u = FELTS.find(x => x.lv === i + 1 && i); return html`<div key=${l[0]} className=${i < lv.i ? 'past' : i === lv.i ? 'now' : ''}><i>${i + 1}</i><b>${l[0]}</b><span>${u ? u.n + ' table' : ''}</span></div>`; })}</div>
+    <div className="pg">
+      <div><h3>Accuracy by question</h3>${Object.keys(QN).map(k => { const a = P.ans[k], v = a ? a[0] / a[1] * 100 : 0; return html`<div className="ab" key=${k}><span>${QN[k]}</span><div><i style=${{width: v + '%'}}></i></div><b>${a ? Math.round(v) + '%' : '–'}</b></div>`; })}<p className="hint">${worst ? 'Weakest so far: ' + QN[worst].toLowerCase() + '.' : 'Answer at least 5 of a type to see your weakest one.'}</p></div>
+      <div><h3>Perfect flops</h3>${Object.values(DS).map(d => { const n = d.flops.filter(f => (P.flops[fid(f)] || [0])[0] === 3).length; return html`<div className="ab" key=${d.id}><span>${d.label}</span><div><i style=${{width: n / d.flops.length * 100 + '%'}}></i></div><b>${n} / ${d.flops.length}</b></div>`; })}
+        <h3>Records</h3><div className="recs"><div><b>${P.best}</b><span>best streak</span></div><div><b>${ds}</b><span>${ds === 1 ? 'day' : 'days'} in a row</span></div><div><b>${Object.values(P.days).reduce((a, b) => a + b, 0)}</b><span>flops played</span></div></div></div>
+      <div><h3>Table</h3><div className="felts">${FELTS.map((x, i) => { const lock = lv.n < x.lv; return html`<button key=${x.n} disabled=${lock} aria-pressed=${felt === i} onClick=${() => { conf.set({felt: i}); setF(i); dispatchEvent(new Event('felt')); }}><i style=${{background: x.felt}}></i><span>${x.n}${lock ? html`<small>Level ${x.lv}</small>` : ''}</span></button>`; })}</div>
+        <div className="rst">${ask ? html`<span>Erase all XP and results?</span><button onClick=${() => { store.set(p => ({...BLANK(), gen: (p.gen || 0) + 1})); conf.set({felt: 0}); setF(0); dispatchEvent(new Event('felt')); setAsk(false); }}>Erase</button><button onClick=${() => setAsk(false)}>Keep</button>` : html`<button onClick=${() => setAsk(true)}>Reset progress</button>`}</div></div>
+    </div></section>`;
 }
 
 const TABS = [
   {label:'C-bet', nl:'c-bet', sz: f => csTxt(f), fq: f => f.cf, min: d => d.cbMin, max: () => 100},
   {label:'IP raise', nl:'raise', sz: f => rsAns(f), fq: f => f.rf, min: () => 0, max: d => d.rfMax || 20},
   {label:'IP stab', nl:'stab', sz: f => f.ss, fq: f => f.sf, min: d => d.sfMin || 20, max: d => d.sfMax || 50, opt: true},
-  {label:'OOP check-raise', nl:'check-raise', sz: f => f.xs, fq: f => f.xf, min: () => 0, max: d => d.xfMax, opt: true}
+  {label:'OOP check-raise', nl:'check-raise', sz: f => f.xs, fq: f => f.xf, min: () => 0, max: d => d.xfMax, opt: true},
+  {label:'My results', nl:'result', me: true, sz: () => '', fq: () => null, min: () => 0, max: () => 100}
 ];
 
 function BoardMap({d, onPick}) {
+  const P = useP();
   const [t, setT] = useState(0);
   const [x, setX] = useState(0);
   const tab = TABS[t], tex = d.tex[x] || d.tex[0];
@@ -359,7 +853,7 @@ function BoardMap({d, onPick}) {
   const shade = v => Math.max(0, Math.min(1, (v - mn) / (mx - mn)));
   return html`<section className="map">
     <h2>${d.label} board map</h2>
-    <div className="sub">Rows: first two cards · columns: last card. Cell shade = frequency (${mn}% white → ${mx}%+ black), top line = size. Click a cell to quiz it.</div>
+    <div className="sub">Rows: first two cards · columns: last card. ${tab.me ? 'Your best stars and your last score on each flop. Brighter = better.' : 'Brighter = higher frequency (' + mn + '% to ' + mx + '%), top line = size.'} Click a cell to play it.</div>
     <div className="tabs" role="tablist">${TABS.map((y, i) => html`<button key=${y.label} role="tab" aria-selected=${i === t} onClick=${() => setT(i)}>${y.label}</button>`)}</div>
     <div className="tabs sm">${d.tex.map((y, i) => html`<button key=${y.label} aria-selected=${i === x} onClick=${() => setX(i)}>${y.label}</button>`)}</div>
     <div className="scroll"><table className="grid">
@@ -369,6 +863,8 @@ function BoardMap({d, onPick}) {
         const f = look[r + c];
         if (!f) return html`<td key=${c} className="e"></td>`;
         const tip = f.n + ' · ' + f.cat + (f.catNote ? ' (' + f.catNote + ')' : '') + (f.note ? ' · ' + f.note : '') + ' · c-bet ' + csFull(f) + ' · IP raise ' + f.rs + ' · OOP re-raise: ' + f.rr;
+        if (tab.me) { const z = P.flops[fid(f)]; if (!z) return html`<td key=${c}><button className="cell na" title=${tip} onClick=${() => onPick(f)}><span className="cz">not played</span></button></td>`; const a = z[2] / z[3];
+          return html`<td key=${c}><button className="cell" title=${tip} onClick=${() => onPick(f)} style=${{background: 'color-mix(in srgb, var(--ink) ' + Math.round(a * 90) + '%, var(--bg))', color: a > .5 ? 'var(--bg)' : 'var(--ink)'}}><span className="cz">${'★'.repeat(z[0]) + '☆'.repeat(3 - z[0])}</span><span className="cf">${z[2]}/${z[3]}</span></button></td>`; }
         if (tab.opt && !f.ss) return html`<td key=${c}><button className="cell na" title=${tip} onClick=${() => onPick(f)}><span className="cz">CB</span><span className="cf">—</span></button></td>`;
         const v = tab.fq(f);
         if (v == null) return html`<td key=${c}><button className="cell na" title=${tip} onClick=${() => onPick(f)}><span className="cz">${tab.sz(f)}</span><span className="cf">—</span></button></td>`;
@@ -378,28 +874,26 @@ function BoardMap({d, onPick}) {
           <span className="cz">${tab.sz(f)}${f.note ? ' *' : ''}</span><span className="cf">${fx(v)}%</span></button></td>`;
       })}</tr></${React.Fragment}>`)}</tbody>
     </table></div>
-    <div className="legend"><span>${mn}%</span><i></i><span>${mx}%+</span><span className="hint">CB = no ${tab.opt ? tab.nl + ' node (range c-bet)' : 'data'} · — = no frequency in data · * = flop note (hover) · blank = not in data</span></div>
+    <div className="legend"><span>${mn}%</span><i></i><span>${mx}%${mx < 100 ? '+' : ''}</span><span className="hint">${tab.me ? 'Score = your last run at that flop · stars = your best' : html`<${React.Fragment}>CB = no ${tab.opt ? tab.nl + ' node (range c-bet)' : 'data'} · — = no frequency in data · * = flop note (hover) · blank = not in data</${React.Fragment}>`}</span></div>
   </section>`;
 }
 
+
 function App() {
   const fromHash = () => ({'#k-high':'K', '#q-high':'Q'})[location.hash] || 'A';
-  const [ds, setDs] = useState(fromHash);
-  const [forced, setForced] = useState(null);
-  useEffect(() => { const h = () => setDs(fromHash()); addEventListener('hashchange', h); return () => removeEventListener('hashchange', h); }, []);
-  const go = id => { setDs(id); setForced(null); try { history.replaceState(null, '', '#' + id.toLowerCase() + '-high'); } catch (e) {} };
-  const d = DS[ds];
-  const pickFromMap = f => { setForced(f); scrollTo({top: 0, behavior: 'smooth'}); };
+  const [ds, setDs] = useState(fromHash), [forced, setForced] = useState(null), [sess, setSess] = useState({r: 0, t: 0, f: 0});
+  useEffect(() => { const h = () => setDs(fromHash()); addEventListener('hashchange', h); store.cloud(); return () => removeEventListener('hashchange', h); }, []);
+  const go = id => { setDs(id); try { history.replaceState(null, '', '#' + id.toLowerCase() + '-high'); } catch (e) {} };
   return html`<${React.Fragment}>
-    <nav className="dsn" role="tablist">${Object.values(DS).map(x => html`<button key=${x.id} role="tab" aria-selected=${x.id === ds} onClick=${() => go(x.id)}>${x.label} flops <small>${x.flops.length}</small></button>`)}</nav>
-    <${Quiz} key=${ds} d=${d} forced=${forced} clearForced=${() => setForced(null)} />
-    <${BoardMap} key=${'m' + ds} d=${d} onPick=${pickFromMap} />
+    <nav className="dsn" role="tablist">${Object.values(DS).map(x => html`<button key=${x.id} role="tab" aria-selected=${x.id === ds} onClick=${() => go(x.id)}>${x.label} <small>${x.flops.length}</small></button>`)}</nav>
+    <${Game} ds=${ds} forced=${forced} sess=${sess} setSess=${setSess} />
+    <${Progress} />
+    <${BoardMap} key=${'m' + ds} d=${DS[ds]} onPick=${f => { setForced({f}); scrollTo({top: 0, behavior: RM ? 'auto' : 'smooth'}); }} />
   </${React.Fragment}>`;
 }
-
 ReactDOM.createRoot(document.getElementById('app')).render(html`<${App} />`);
+
 }).catch(e => { document.getElementById('app').textContent = 'Could not load data.json: ' + e.message; });
 </script>
-
 </body>
 </html>
